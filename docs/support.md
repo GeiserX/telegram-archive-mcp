@@ -9,7 +9,7 @@ telegram-archive-mcp is free and open source, built and maintained by one develo
 | Provider | Good for | What you get |
 |---|---|---|
 | [Hostinger VPS](https://www.hostinger.com/vps-hosting?REFERRALCODE=ZETQINFOOMAB) | a Linux VPS with Docker to run telegram-archive-mcp and the services around it | 20% off your first plan with the code `ZETQINFOOMAB` |
-| [Railway](https://railway.com?referralCode=QfZlHJ) | running it as a managed service, with no server to look after | $20 of starter credit |
+| [Railway](https://railway.com?referralCode=QfZlHJ) | running it as a managed service, with no server to look after | $20 of credit when you move to a paid plan |
 | [pCloud](https://partner.pcloud.com/r/159820) | an encrypted off-site copy of your archive and its backups | a free 10 GB tier, then yearly or lifetime plans |
 
 You do not need any of them to use telegram-archive-mcp. Every other offer, and the other ways to support GeiserX projects, are on the [referrals hub](https://geiserx.github.io/referrals/).
