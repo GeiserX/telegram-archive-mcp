@@ -99,9 +99,9 @@ flowchart LR
 - Something else: open an [issue](https://github.com/GeiserX/telegram-archive-mcp/issues) with the server's log lines. A security problem goes through the [security policy](https://github.com/GeiserX/telegram-archive-mcp/blob/main/SECURITY.md), never a public issue.
 - Building, testing with MCP Inspector and sending a fix: [Development](development.md). Telegram Archive itself, other MCP servers and where this one is listed: [Related projects](related.md).
 
-## Support this project
+## Useful tools & discounts
 
-telegram-archive-mcp is free. Hosting offers with a discount for you, CashPilot, and the ways to back the work directly are on [Support this project](support.md).
+Need a server to run Telegram Archive and this MCP server, or encrypted off-site storage for the archive? See [Tools & Discounts](tools.md).
 
 ## License
 
