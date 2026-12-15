@@ -28,7 +28,7 @@
 
 | Project | Description |
 |---------|-------------|
-| [Archive-TG](https://github.com/GeiserX/Archive-TG) | Automated, incremental Telegram backups with a local web viewer |
+| [Archive-TG](https://github.com/GeiserX/Telegram-Archive) | Automated, incremental Telegram backups with a local web viewer |
 | [telegram-delay-channel-cloner](https://github.com/GeiserX/telegram-delay-channel-cloner) | Telegram bot that relays messages between channels with configurable delay |
 | [telegram-slskd-local-bot](https://github.com/GeiserX/telegram-slskd-local-bot) | Automated music discovery and download via Telegram bot with Soulseek |
 | [paperless-telegram-bot](https://github.com/GeiserX/paperless-telegram-bot) | Manage Paperless-NGX documents entirely through Telegram |

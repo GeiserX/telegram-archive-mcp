@@ -21,7 +21,7 @@
   ],
   "bin": {
     "archive-tg-mcp": "run.js",
-    "telegram-archive-mcp": "run.js"
+    "telegram-archive-mcp": "legacy.js"
   },
   "scripts": {
     "postinstall": "node postinstall.js",
@@ -29,6 +29,7 @@
   },
   "files": [
     "run.js",
+    "legacy.js",
     "postinstall.js",
     "checksums.txt"
   ],

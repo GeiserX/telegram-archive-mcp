@@ -12,7 +12,7 @@
   <a href="https://codecov.io/gh/GeiserX/archive-tg-mcp"><img src="https://codecov.io/gh/GeiserX/archive-tg-mcp/graph/badge.svg" alt="codecov"/></a>
 </p>
 
-<p align="center"><strong>An MCP server for any <a href="https://github.com/GeiserX/Archive-TG">Archive-TG</a> instance. LLMs use it to search messages, browse chats and read archived Telegram history.</strong></p>
+<p align="center"><strong>An MCP server for any <a href="https://github.com/GeiserX/Telegram-Archive">Archive-TG</a> instance. LLMs use it to search messages, browse chats and read archived Telegram history.</strong></p>
 
 The npm package is now `archive-tg-mcp` (formerly telegram-archive-mcp). Install it with `npm install -g archive-tg-mcp`. Both `archive-tg-mcp` and `telegram-archive-mcp` run the same server. If your client uses `npx`, change the package argument to `archive-tg-mcp`.
 

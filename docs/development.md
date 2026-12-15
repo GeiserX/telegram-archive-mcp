@@ -29,7 +29,7 @@ Archive-TG MCP follows the [Contributor Covenant](http://contributor-covenant.or
 
 ## Credits
 
-[Archive-TG](https://github.com/GeiserX/Archive-TG) -- Telegram message archival and search
+[Archive-TG](https://github.com/GeiserX/Telegram-Archive) -- Telegram message archival and search
 
 [MCP-GO](https://github.com/mark3labs/mcp-go) -- modern MCP implementation
 
