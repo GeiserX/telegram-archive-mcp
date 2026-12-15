@@ -16,6 +16,7 @@ permissions:
 
 jobs:
   publish:
+    if: github.repository == 'GeiserX/archive-tg-mcp' && vars.MCP_REGISTRY_READY == 'true'
     runs-on: ubuntu-latest
     # The npm wait below gives up after 15 minutes; this bounds everything else.
     timeout-minutes: 25

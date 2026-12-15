@@ -127,7 +127,7 @@ The full documentation is at [geiserx.github.io/archive-tg-mcp](https://geiserx.
 
 ## Useful tools & discounts
 
-A server to run Telegram Archive and this MCP server, and encrypted off-site storage for the archive, with their discounts, are on the docs page **[Tools & Discounts](https://geiserx.github.io/telegram-archive-mcp/tools/)**.
+A server to run Archive-TG and this MCP server, and encrypted off-site storage for the archive, with their discounts, are on the docs page **[Tools & Discounts](https://geiserx.github.io/archive-tg-mcp/tools/)**.
 
 - **[CashPilot](https://github.com/GeiserX/CashPilot)** — another project by the same author: a self-hosted dashboard that puts idle homelab hardware to work.
 - More tools and discounts across GeiserX projects: **[geiserx.github.io/referrals](https://geiserx.github.io/referrals/)**.

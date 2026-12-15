@@ -1,10 +1,12 @@
 # Final release of telegram-archive-mcp
 
-Keep this package out of the normal release workflow. The launcher sends its warning to stderr so the MCP client can still read stdout.
+Keep the forwarding package out of the normal release workflow. Its launcher writes the warning to stderr so the MCP client can read stdout.
 
-Before tagging the first renamed release, set the repository variable `DEFER_MCP_REGISTRY` to `true`. This lets the npm packages reach users before the registry changes. Confirm that npm trusts the renamed repository and release workflow.
+Leave the repository variable `MCP_REGISTRY_READY` unset through step 3. Both the npm and registry jobs require it. The registry workflow also checks it when run manually.
 
-1. Publish `archive-tg-mcp` through the release workflow. Confirm the version on npm.
-2. In `telegram-archive-mcp/package.json` here, pin the dependency to that version. The proposed shim version is 0.4.4. Check that it exceeds the last old release and is unused. Publish only this subdirectory as `telegram-archive-mcp`.
+0. On release day, rename `GeiserX/telegram-archive-mcp` to `GeiserX/archive-tg-mcp`. GoReleaser and the installer use this repository. Update the release URLs and image references before tagging. Pin the forwarding package to the planned npm version and check that its own version is unused and newer than the previous release.
+1. Tag the release and wait for GoReleaser to upload the archives and checksums. From a clean checkout of that tag, download its `checksums.txt` into the repository root. Check the six archive entries against the release and confirm that `npm pack --dry-run` includes the file. Sergio runs `npm publish --access public` with his browser login and one-time password. After the first publish, configure Trusted Publishing for `archive-tg-mcp` on npmjs.com with `GeiserX/archive-tg-mcp` and `release.yml`.
+2. Check that the dependency in `deprecated/telegram-archive-mcp/package.json` matches the published version. From that directory, publish the final `telegram-archive-mcp` with `npm publish --access public`. Use the browser login and one-time password if npm requires two-factor authentication.
 3. Run `npm deprecate telegram-archive-mcp "Renamed to archive-tg-mcp"`.
-4. Run the MCP Registry workflow on the release tag. Check that Glama shows the new install command and links. Remove `DEFER_MCP_REGISTRY` to resume automatic registry releases.
+4. Set `MCP_REGISTRY_READY=true` and run the MCP Registry workflow on the release tag. Leave the variable enabled for future releases.
+5. Check Glama’s listing, install command and links after the registry refresh.

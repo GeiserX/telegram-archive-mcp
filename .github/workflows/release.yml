@@ -41,6 +41,7 @@ jobs:
           fi
 
   goreleaser:
+    if: github.repository == 'GeiserX/archive-tg-mcp'
     needs: check-version
     runs-on: ubuntu-latest
     # contents: write publishes the GitHub release. id-token and attestations
@@ -108,6 +109,8 @@ jobs:
           subject-checksums: dist/checksums.txt
 
   npm-publish:
+    # The first npm release is manual. Enable automation after the old package is deprecated.
+    if: vars.MCP_REGISTRY_READY == 'true'
     needs: goreleaser
     runs-on: ubuntu-latest
     # npm trusted publishing: GitHub's OIDC token proves who publishes, so no NPM_TOKEN to expire.
@@ -141,12 +144,12 @@ jobs:
           for os_arch in windows_amd64 windows_arm64; do
             grep -Eq "^[0-9a-f]{64}  telegram-archive-mcp_${v}_${os_arch}\.zip$" checksums.txt
           done
-          npm pack --dry-run 2>&1 | grep -q 'checksums.txt'
+          pack=$(npm pack --dry-run --json)
+          jq -e '.[0].files | any(.path == "checksums.txt")' <<< "$pack"
       - run: npm publish --loglevel verbose
 
   mcp-registry:
-    # For the rename, publish the compatibility package before dispatching the registry workflow.
-    if: vars.DEFER_MCP_REGISTRY != 'true'
+    if: vars.MCP_REGISTRY_READY == 'true'
     needs: npm-publish
     permissions:
       contents: read
