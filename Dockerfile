@@ -7,7 +7,7 @@ FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25d
 # The base image can lag the CA bundle; take the current one, which drops
 # the compromised eMudhra (emSign) intermediates.
 RUN apk upgrade --no-cache ca-certificates-bundle
-LABEL io.modelcontextprotocol.server.name="io.github.GeiserX/telegram-archive-mcp"
+LABEL io.modelcontextprotocol.server.name="io.github.GeiserX/archive-tg-mcp"
 COPY telegram-archive-mcp /usr/local/bin/telegram-archive-mcp
 # Any non-root uid works; 65532 is the conventional "nonroot".
 USER 65532:65532

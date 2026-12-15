@@ -145,6 +145,8 @@ jobs:
       - run: npm publish --loglevel verbose
 
   mcp-registry:
+    # For the rename, publish the compatibility package before dispatching the registry workflow.
+    if: vars.DEFER_MCP_REGISTRY != 'true'
     needs: npm-publish
     permissions:
       contents: read

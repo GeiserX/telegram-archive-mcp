@@ -1,18 +1,20 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/GeiserX/telegram-archive-mcp/main/docs/images/banner.svg" alt="telegram-archive-mcp" width="900"/>
+  <img src="https://raw.githubusercontent.com/GeiserX/archive-tg-mcp/main/docs/images/banner.svg" alt="archive-tg-mcp" width="900"/>
 </p>
 
-<h1 align="center">telegram-archive-mcp</h1>
+<h1 align="center">archive-tg-mcp</h1>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/telegram-archive-mcp"><img src="https://img.shields.io/npm/v/telegram-archive-mcp?style=flat-square&logo=npm" alt="npm"/></a>
-  <a href="https://github.com/GeiserX/telegram-archive-mcp/actions/workflows/ci.yml"><img src="https://github.com/GeiserX/telegram-archive-mcp/actions/workflows/ci.yml/badge.svg" alt="CI"/></a>
-  <a href="https://github.com/GeiserX/telegram-archive-mcp/blob/main/LICENSE"><img src="https://img.shields.io/github/license/GeiserX/telegram-archive-mcp?style=flat-square" alt="License"/></a>
+  <a href="https://www.npmjs.com/package/archive-tg-mcp"><img src="https://img.shields.io/npm/v/archive-tg-mcp?style=flat-square&logo=npm" alt="npm"/></a>
+  <a href="https://github.com/GeiserX/archive-tg-mcp/actions/workflows/ci.yml"><img src="https://github.com/GeiserX/archive-tg-mcp/actions/workflows/ci.yml/badge.svg" alt="CI"/></a>
+  <a href="https://github.com/GeiserX/archive-tg-mcp/blob/main/LICENSE"><img src="https://img.shields.io/github/license/GeiserX/archive-tg-mcp?style=flat-square" alt="License"/></a>
   <a href="https://hub.docker.com/r/drumsergio/telegram-archive-mcp"><img src="https://img.shields.io/docker/pulls/drumsergio/telegram-archive-mcp?style=flat-square&logo=docker" alt="Docker Pulls"/></a>
-  <a href="https://codecov.io/gh/GeiserX/telegram-archive-mcp"><img src="https://codecov.io/gh/GeiserX/telegram-archive-mcp/graph/badge.svg" alt="codecov"/></a>
+  <a href="https://codecov.io/gh/GeiserX/archive-tg-mcp"><img src="https://codecov.io/gh/GeiserX/archive-tg-mcp/graph/badge.svg" alt="codecov"/></a>
 </p>
 
-<p align="center"><strong>An MCP server for any <a href="https://github.com/GeiserX/Telegram-Archive">Telegram-Archive</a> instance. LLMs use it to search messages, browse chats and read archived Telegram history.</strong></p>
+<p align="center"><strong>An MCP server for any <a href="https://github.com/GeiserX/Archive-TG">Archive-TG</a> instance. LLMs use it to search messages, browse chats and read archived Telegram history.</strong></p>
+
+The npm package is now `archive-tg-mcp` (formerly telegram-archive-mcp). Install it with `npm install -g archive-tg-mcp`. Both `archive-tg-mcp` and `telegram-archive-mcp` run the same server. If your client uses `npx`, change the package argument to `archive-tg-mcp`.
 
 ## Features
 
@@ -21,20 +23,20 @@
 - Forum topics, pinned messages, folders and per-chat statistics.
 - The photo attached to a message, returned as an image the model can look at and scaled to 1568 pixels when larger (`get_media`).
 - Every tool is read-only except `refresh_stats`; `READ_ONLY=1` hides that one too.
-- Signs in to Telegram-Archive through `/api/login` with `TELEGRAM_ARCHIVE_USER` and `TELEGRAM_ARCHIVE_PASS`.
+- Signs in to Archive-TG through `/api/login` with `TELEGRAM_ARCHIVE_USER` and `TELEGRAM_ARCHIVE_PASS`.
 - HTTP listens on loopback by default, checks `Origin`, caps request bodies, and requires `MCP_AUTH_TOKEN` on any other address.
 - Ships as an npm package, a Docker image and multi-arch Go binaries.
 
 ## Install
 
-Every client below runs the server over stdio. Set the URL, user and password of your Telegram-Archive viewer.
+Every client below runs the server over stdio. Set the URL, user and password of your Archive-TG viewer.
 
 **Claude Code**
 
 ```sh
 claude mcp add --env TELEGRAM_ARCHIVE_URL=http://localhost:8000 \
   --env TELEGRAM_ARCHIVE_USER=admin --env TELEGRAM_ARCHIVE_PASS=your-viewer-password \
-  --transport stdio telegram-archive -- npx -y telegram-archive-mcp
+  --transport stdio telegram-archive -- npx -y archive-tg-mcp
 ```
 
 **Claude Desktop** (`claude_desktop_config.json`) and **Cursor** (`~/.cursor/mcp.json`)
@@ -44,7 +46,7 @@ claude mcp add --env TELEGRAM_ARCHIVE_URL=http://localhost:8000 \
   "mcpServers": {
     "telegram-archive": {
       "command": "npx",
-      "args": ["-y", "telegram-archive-mcp"],
+      "args": ["-y", "archive-tg-mcp"],
       "env": {
         "TELEGRAM_ARCHIVE_URL": "http://localhost:8000",
         "TELEGRAM_ARCHIVE_USER": "admin",
@@ -60,13 +62,13 @@ claude mcp add --env TELEGRAM_ARCHIVE_URL=http://localhost:8000 \
 ```json
 {
   "inputs": [
-    { "type": "promptString", "id": "tg-pass", "description": "Telegram-Archive viewer password", "password": true }
+    { "type": "promptString", "id": "tg-pass", "description": "Archive-TG viewer password", "password": true }
   ],
   "servers": {
     "telegram-archive": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "telegram-archive-mcp"],
+      "args": ["-y", "archive-tg-mcp"],
       "env": {
         "TELEGRAM_ARCHIVE_URL": "http://localhost:8000",
         "TELEGRAM_ARCHIVE_USER": "admin",
@@ -82,17 +84,17 @@ claude mcp add --env TELEGRAM_ARCHIVE_URL=http://localhost:8000 \
 ```toml
 [mcp_servers.telegram-archive]
 command = "npx"
-args = ["-y", "telegram-archive-mcp"]
+args = ["-y", "archive-tg-mcp"]
 env = { TELEGRAM_ARCHIVE_URL = "http://localhost:8000", TELEGRAM_ARCHIVE_USER = "admin", TELEGRAM_ARCHIVE_PASS = "your-viewer-password" }
 ```
 
-**Docker**, for any client above: use `docker` as the command with these arguments, and a release tag from the [releases page](https://github.com/GeiserX/telegram-archive-mcp/releases), never `latest`:
+**Docker**, for any client above: use `docker` as the command with these arguments, and a release tag from the [releases page](https://github.com/GeiserX/archive-tg-mcp/releases), never `latest`:
 
 ```sh
 docker run -i --rm -e TELEGRAM_ARCHIVE_URL -e TELEGRAM_ARCHIVE_USER -e TELEGRAM_ARCHIVE_PASS drumsergio/telegram-archive-mcp:vX.Y.Z
 ```
 
-The npm package downloads the release binary on first start and checks it against the checksums published with the package, so it also works with npm 12, which skips install scripts. A long-running HTTP server (Docker Compose) and local builds are in [Getting started](https://geiserx.github.io/telegram-archive-mcp/getting-started/).
+The npm package downloads the release binary on first start and checks it against the checksums published with the package, so it also works with npm 12, which skips install scripts. A long-running HTTP server (Docker Compose) and local builds are in [Getting started](https://geiserx.github.io/archive-tg-mcp/getting-started/).
 
 ## Tools
 
@@ -111,17 +113,17 @@ The npm package downloads the release binary on first start and checks it agains
 | `get_media` | The photo attached to a message, as an image, or the file's details. |
 | `refresh_stats` | Makes the viewer recalculate archive-wide statistics. Hidden with `READ_ONLY=1`. |
 
-Every tool returns structured content with an output schema, alongside the same JSON as text. Arguments and defaults are on [Usage](https://geiserx.github.io/telegram-archive-mcp/usage/).
+Every tool returns structured content with an output schema, alongside the same JSON as text. Arguments and defaults are on [Usage](https://geiserx.github.io/archive-tg-mcp/usage/).
 
 ## Documentation
 
-The full documentation is at [geiserx.github.io/telegram-archive-mcp](https://geiserx.github.io/telegram-archive-mcp/).
+The full documentation is at [geiserx.github.io/archive-tg-mcp](https://geiserx.github.io/archive-tg-mcp/).
 
-- [Getting started](https://geiserx.github.io/telegram-archive-mcp/getting-started/): npm, Docker Compose, local build
-- [Configuration](https://geiserx.github.io/telegram-archive-mcp/configuration/): environment variables and client configuration
-- [Usage](https://geiserx.github.io/telegram-archive-mcp/usage/): the 4 resources and 12 tools, paging, reading one day at a time
-- [Development](https://geiserx.github.io/telegram-archive-mcp/development/): testing, contributing, credits
-- [Related projects](https://geiserx.github.io/telegram-archive-mcp/related/): Telegram Archive, other MCP servers, where this one is listed
+- [Getting started](https://geiserx.github.io/archive-tg-mcp/getting-started/): npm, Docker Compose, local build
+- [Configuration](https://geiserx.github.io/archive-tg-mcp/configuration/): environment variables and client configuration
+- [Usage](https://geiserx.github.io/archive-tg-mcp/usage/): the 4 resources and 12 tools, paging, reading one day at a time
+- [Development](https://geiserx.github.io/archive-tg-mcp/development/): testing, contributing, credits
+- [Related projects](https://geiserx.github.io/archive-tg-mcp/related/): Archive-TG, other MCP servers, where this one is listed
 
 ## Useful tools & discounts
 
@@ -134,4 +136,4 @@ A server to run Telegram Archive and this MCP server, and encrypted off-site sto
 
 ## License
 
-[GPL-3.0-or-later](https://github.com/GeiserX/telegram-archive-mcp/blob/main/LICENSE)
+[GPL-3.0-or-later](https://github.com/GeiserX/archive-tg-mcp/blob/main/LICENSE)

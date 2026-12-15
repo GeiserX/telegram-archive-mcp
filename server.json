@@ -1,8 +1,8 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.GeiserX/telegram-archive-mcp",
-  "title": "Telegram Archive",
-  "description": "Search and read your archived Telegram chats and messages",
+  "name": "io.github.GeiserX/archive-tg-mcp",
+  "title": "Archive-TG MCP",
+  "description": "Search and read Telegram chats saved by Archive-TG",
   "repository": {
     "url": "https://github.com/GeiserX/telegram-archive-mcp",
     "source": "github",
@@ -22,7 +22,7 @@
   "packages": [
     {
       "registryType": "npm",
-      "identifier": "telegram-archive-mcp",
+      "identifier": "archive-tg-mcp",
       "version": "0.4.3",
       "transport": {
         "type": "stdio"
@@ -30,21 +30,21 @@
       "environmentVariables": [
         {
           "name": "TELEGRAM_ARCHIVE_URL",
-          "description": "Telegram Archive instance URL (e.g. http://localhost:8000)",
+          "description": "Archive-TG instance URL (e.g. http://localhost:8000)",
           "isRequired": true,
           "format": "string",
           "isSecret": false
         },
         {
           "name": "TELEGRAM_ARCHIVE_USER",
-          "description": "Telegram Archive login username",
+          "description": "Archive-TG login username",
           "isRequired": false,
           "format": "string",
           "isSecret": false
         },
         {
           "name": "TELEGRAM_ARCHIVE_PASS",
-          "description": "Telegram Archive login password",
+          "description": "Archive-TG login password",
           "isRequired": false,
           "format": "string",
           "isSecret": true
@@ -67,21 +67,21 @@
       "environmentVariables": [
         {
           "name": "TELEGRAM_ARCHIVE_URL",
-          "description": "Telegram Archive instance URL (e.g. http://localhost:8000)",
+          "description": "Archive-TG instance URL (e.g. http://localhost:8000)",
           "isRequired": true,
           "format": "string",
           "isSecret": false
         },
         {
           "name": "TELEGRAM_ARCHIVE_USER",
-          "description": "Telegram Archive login username",
+          "description": "Archive-TG login username",
           "isRequired": false,
           "format": "string",
           "isSecret": false
         },
         {
           "name": "TELEGRAM_ARCHIVE_PASS",
-          "description": "Telegram Archive login password",
+          "description": "Archive-TG login password",
           "isRequired": false,
           "format": "string",
           "isSecret": true

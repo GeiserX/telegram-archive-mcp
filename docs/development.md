@@ -3,7 +3,7 @@
 ## Testing
 
 ```bash
-go build -o telegram-archive-mcp ./cmd/server
+go build -o archive-tg-mcp ./cmd/server
 go test ./...
 node --test
 ```
@@ -19,9 +19,9 @@ For a manual check, [MCP Inspector](https://modelcontextprotocol.io/docs/tools/i
 
 ## Contributing
 
-Feel free to dive in! [Open an issue](https://github.com/GeiserX/telegram-archive-mcp/issues/new) or submit PRs.
+Feel free to dive in! [Open an issue](https://github.com/GeiserX/archive-tg-mcp/issues/new) or submit PRs.
 
-Telegram-Archive-MCP follows the [Contributor Covenant](http://contributor-covenant.org/version/2/1/) Code of Conduct.
+Archive-TG MCP follows the [Contributor Covenant](http://contributor-covenant.org/version/2/1/) Code of Conduct.
 
 ## Maintainers
 
@@ -29,7 +29,7 @@ Telegram-Archive-MCP follows the [Contributor Covenant](http://contributor-coven
 
 ## Credits
 
-[Telegram-Archive](https://github.com/GeiserX/Telegram-Archive) -- Telegram message archival and search
+[Archive-TG](https://github.com/GeiserX/Archive-TG) -- Telegram message archival and search
 
 [MCP-GO](https://github.com/mark3labs/mcp-go) -- modern MCP implementation
 
