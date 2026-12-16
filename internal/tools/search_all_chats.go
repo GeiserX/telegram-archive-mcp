@@ -21,7 +21,7 @@ const searchAllOutputSchema = `{"type":"object","properties":{` +
 func NewSearchAllChats(c *client.Client) (mcp.Tool, server.ToolHandlerFunc) {
 
 	tool := mcp.NewTool("search_all_chats",
-		mcp.WithDescription("Search message text across every chat this archive login may see, newest first. Matching is by word prefix on the viewer's full-text index. Each hit names its chat, and chat.ref is the chat_id for get_message_context or get_messages. Use search_messages instead to search one known chat. Needs a Telegram Archive viewer with cross-chat search; an older viewer answers 404."),
+		mcp.WithDescription("Search message text across every chat this archive login may see, newest first. Matching is by word prefix on the viewer's full-text index. Each hit names its chat, and chat.ref is the chat_id for get_message_context or get_messages. Use search_messages instead to search one known chat. Needs an Archive-TG viewer with cross-chat search; an older viewer answers 404."),
 		describe("Search every chat", true),
 		mcp.WithString("query",
 			mcp.Required(), mcp.MinLength(1), mcp.MaxLength(500),
@@ -56,7 +56,7 @@ func NewSearchAllChats(c *client.Client) (mcp.Tool, server.ToolHandlerFunc) {
 		body, err := c.SearchAllMessages(ctx, query, int(limit), int(offset))
 		var se *client.StatusError
 		if errors.As(err, &se) && se.Status == http.StatusNotFound {
-			return mcp.NewToolResultError("this Telegram Archive viewer has no cross-chat search; update it, or use list_chats and search_messages on one chat"), nil
+			return mcp.NewToolResultError("this Archive-TG viewer has no cross-chat search; update it, or use list_chats and search_messages on one chat"), nil
 		}
 		if err != nil {
 			return mcp.NewToolResultError(err.Error()), nil

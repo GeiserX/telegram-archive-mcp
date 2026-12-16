@@ -2,7 +2,7 @@
 
 | Variable                | Default                    | Description                                      |
 |-------------------------|----------------------------|--------------------------------------------------|
-| `TELEGRAM_ARCHIVE_URL`  | `http://localhost:8000`    | Telegram-Archive viewer URL (without trailing /). The server warns at startup when it is plain `http` to a public host, because the password would cross the network in cleartext. |
+| `TELEGRAM_ARCHIVE_URL`  | `http://localhost:8000`    | Archive-TG viewer URL (without trailing /). The server warns at startup when it is plain `http` to a public host, because the password would cross the network in cleartext. |
 | `TELEGRAM_ARCHIVE_USER` | _(empty)_                  | Login username for session auth via `/api/login` |
 | `TELEGRAM_ARCHIVE_PASS` | _(empty)_                  | Login password for session auth via `/api/login` |
 | `READ_ONLY`             | `false`                    | A true value hides `refresh_stats`, the one tool that asks the viewer to do work. `1`, `t`, `true` (or `T`, `TRUE`, `True`) hide it; `0`, `f`, `false` (or `F`, `FALSE`, `False`) or unset keep it. Anything else stops the server, so a typo never leaves it on. |
@@ -15,14 +15,14 @@ Put them in a `.env` file (from `.env.example`) or set them in the environment.
 
 ## Client configuration
 
-With the npm package, the client starts the server itself and talks to it over stdio. For Claude Desktop or Cursor (the [README](https://github.com/GeiserX/telegram-archive-mcp#install) has Claude Code, VS Code, Codex and Docker too):
+With the npm package, the client starts the server itself and talks to it over stdio. For Claude Desktop or Cursor (the [README](https://github.com/GeiserX/archive-tg-mcp#install) has Claude Code, VS Code, Codex and Docker too):
 
 ```json
 {
   "mcpServers": {
     "telegram-archive": {
       "command": "npx",
-      "args": ["-y", "telegram-archive-mcp"],
+      "args": ["-y", "archive-tg-mcp"],
       "env": {
         "TELEGRAM_ARCHIVE_URL": "http://localhost:8000",
         "TELEGRAM_ARCHIVE_USER": "admin",
