@@ -3,6 +3,8 @@
 </p>
 
 <h1 align="center">telegram-archive-mcp</h1>
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-geiserx-telegram-archive-mcp-4f576153/badge.svg)](https://www.tensorblock.co/mcp/servers/github-geiserx-telegram-archive-mcp-4f576153)
+
 
 <p align="center">
   <a href="https://www.npmjs.com/package/telegram-archive-mcp"><img src="https://img.shields.io/npm/v/telegram-archive-mcp?style=flat-square&logo=npm" alt="npm"/></a>
