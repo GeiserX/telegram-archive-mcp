@@ -256,6 +256,18 @@ async fn refuses_a_body_over_4_mib() {
 }
 
 #[tokio::test]
+async fn a_refusal_arrives_even_when_the_body_was_not_read() {
+    let mcp = Mcp::with(NO_VIEWER, Some("secret"), &[], false).await;
+    for _ in 0..20 {
+        let request = mcp
+            .request(Method::POST)
+            .header("authorization", "Bearer wrong")
+            .body(vec![b' '; 3 << 20]);
+        assert_eq!(status(request).await, 401);
+    }
+}
+
+#[tokio::test]
 async fn a_client_that_never_finishes_its_headers_is_dropped() {
     let mcp = Mcp::new(NO_VIEWER).await;
     let mut stream = TcpStream::connect(mcp.addr).await.unwrap();

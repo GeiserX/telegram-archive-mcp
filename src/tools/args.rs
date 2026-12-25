@@ -141,7 +141,7 @@ fn check_value(name: &str, rule: &Value, value: &mut Value) -> Result<(), String
                 (float.fract() == 0.0 && float.abs() <= MAX_INTEGER as f64).then_some(float as i64)
             });
             let whole = match whole {
-                Some(whole) if whole.abs() <= MAX_INTEGER => whole,
+                Some(whole) if (-MAX_INTEGER..=MAX_INTEGER).contains(&whole) => whole,
                 _ if number.as_f64().is_some_and(|float| float.fract() != 0.0) => {
                     return Err(format!("{name} must be a whole number"));
                 }
@@ -162,8 +162,11 @@ fn check_value(name: &str, rule: &Value, value: &mut Value) -> Result<(), String
         Some("string") => {
             let text = value.as_str().ok_or(format!("{name} must be a string"))?;
             let length = text.chars().count() as u64;
-            if length < rule["minLength"].as_u64().unwrap_or(0) {
-                return Err(format!("{name} must not be empty"));
+            if let Some(min) = rule["minLength"].as_u64().filter(|min| length < *min) {
+                return Err(match length {
+                    0 => format!("{name} must not be empty"),
+                    _ => format!("{name} must be at least {min} characters"),
+                });
             }
             if let Some(max) = rule["maxLength"].as_u64().filter(|max| length > *max) {
                 return Err(format!("{name} must be at most {max} characters"));

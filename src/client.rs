@@ -221,6 +221,7 @@ impl Client {
             };
             if (next.host_str(), next.port()) != (url.host_str(), url.port())
                 || (url.scheme() == "https" && next.scheme() != "https")
+                || !matches!(next.scheme(), "http" | "https")
             {
                 return Err(Error::Other(format!(
                     "{op}: the archive redirected to another host or to plain http; refusing to follow"

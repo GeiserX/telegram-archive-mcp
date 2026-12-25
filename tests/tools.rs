@@ -36,7 +36,7 @@ async fn full_viewer() -> MockServer {
         ),
         (
             "/api/search/messages",
-            json!({"query": "hi", "limit": 20, "offset": 0, "has_more": false, "indexed": true, "total": 1, "total_capped": false, "results": [{"id": 1, "chat": chat}]}),
+            json!({"query": "hi", "limit": 20, "offset": 0, "has_more": false, "indexed": true, "total": null, "total_capped": null, "results": [{"id": 1, "chat": chat}]}),
         ),
         (
             "/api/tags/%23holiday",
@@ -261,6 +261,11 @@ async fn a_bad_call_never_reaches_the_viewer() {
     let mcp = Mcp::new(&viewer.uri()).await;
     for (tool, arguments, want) in [
         ("list_chats", json!({"limit": 501}), "between 1 and 500"),
+        (
+            "list_chats",
+            json!({"limit": i64::MIN}),
+            "too large to be represented",
+        ),
         ("list_chats", json!({"nope": 1}), "unknown argument"),
         ("get_messages", json!({}), "chat_id"),
         ("get_messages", json!({"chat_id": ".."}), "invalid id"),
@@ -280,6 +285,8 @@ async fn a_bad_call_never_reaches_the_viewer() {
             "query must not be empty",
         ),
         ("search_tag", json!({"tag": "holiday"}), "must start with #"),
+        ("search_tag", json!({"tag": "#"}), "at least 2 characters"),
+        ("search_tag", json!({"tag": ""}), "must not be empty"),
         (
             "list_media",
             json!({"chat_id": "c1", "before_key": "1_photo", "after_key": "2_photo"}),

@@ -1,4 +1,4 @@
-use std::{env, process::ExitCode};
+use std::{env, io::ErrorKind, process::ExitCode};
 
 use archive_tg_mcp::{
     client::Client,
@@ -87,14 +87,17 @@ async fn serve(config: Config) -> Result<(), String> {
         ""
     };
     let endpoint = Endpoint::new(server, token, origins)?;
-    // ":8080" means every interface.
-    let bind = match addr.strip_prefix(':') {
-        Some(port) => format!("[::]:{port}"),
-        None => addr.clone(),
+    // ":8080" means every interface, on a host with IPv6 or without.
+    let listener = match addr.strip_prefix(':') {
+        Some(port) => match TcpListener::bind(format!("[::]:{port}")).await {
+            Err(error) if error.kind() != ErrorKind::AddrInUse => {
+                TcpListener::bind(format!("0.0.0.0:{port}")).await
+            }
+            bound => bound,
+        },
+        None => TcpListener::bind(&addr).await,
     };
-    let listener = TcpListener::bind(&bind)
-        .await
-        .map_err(|error| format!("cannot listen on {addr}: {error}"))?;
+    let listener = listener.map_err(|error| format!("cannot listen on {addr}: {error}"))?;
     eprintln!("Archive-TG MCP bridge listening on {addr}{auth}");
     endpoint.serve(listener, stop_signal()).await;
     Ok(())
