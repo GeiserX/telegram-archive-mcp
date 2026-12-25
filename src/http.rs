@@ -10,7 +10,7 @@ use http::{
     header::{
         ACCEPT, ACCESS_CONTROL_ALLOW_HEADERS, ACCESS_CONTROL_ALLOW_METHODS,
         ACCESS_CONTROL_ALLOW_ORIGIN, ACCESS_CONTROL_REQUEST_METHOD, AUTHORIZATION, CONTENT_LENGTH,
-        CONTENT_TYPE, HOST, ORIGIN, VARY, WWW_AUTHENTICATE,
+        CONTENT_TYPE, EXPECT, HOST, ORIGIN, VARY, WWW_AUTHENTICATE,
     },
     request::Parts,
 };
@@ -125,26 +125,24 @@ impl Endpoint {
     }
 
     async fn answer(&self, request: Request<Incoming>, local: SocketAddr) -> Response<Body> {
-        if request.uri().path() != "/mcp" {
-            return text(StatusCode::NOT_FOUND, "404 page not found");
-        }
         let origin = request.headers().get(ORIGIN).cloned();
         let trusted = origin.filter(|origin| self.trusts(origin));
+        let asks_first = request.headers().contains_key(EXPECT);
         let (parts, mut body) = request.into_parts();
         let mut response = self
             .checked(parts, &mut body, local, trusted.is_some())
             .await;
         // Closing a connection with unread data resets it, and the client can
         // lose the reply that says why. So read what a refusal left, up to a
-        // limit.
+        // limit. A client that asked first (Expect: 100-continue) has not sent
+        // its body, and reading would ask it to.
         let _ = timeout(DRAIN_TIMEOUT, async {
-            let mut left = MAX_BODY;
-            while let Some(Ok(frame)) = body.frame().await {
+            let mut left = if asks_first { 0 } else { MAX_BODY };
+            while left > 0
+                && let Some(Ok(frame)) = body.frame().await
+            {
                 let size = frame.data_ref().map_or(0, Bytes::len);
-                match left.checked_sub(size) {
-                    Some(rest) => left = rest,
-                    None => break,
-                }
+                left = left.saturating_sub(size);
             }
         })
         .await;
@@ -175,6 +173,9 @@ impl Endpoint {
         local: SocketAddr,
         trusted: bool,
     ) -> Response<Body> {
+        if parts.uri.path() != "/mcp" {
+            return text(StatusCode::NOT_FOUND, "404 page not found");
+        }
         if !trusted && is_cross_origin(&parts.method, &parts.headers) {
             return text(StatusCode::FORBIDDEN, "cross-origin request refused");
         }
@@ -234,18 +235,22 @@ impl Endpoint {
         };
         headers
             .get(AUTHORIZATION)
-            .and_then(|header| bearer_token(header.to_str().ok()?))
-            .is_some_and(|got| got.as_bytes().ct_eq(token.as_bytes()).into())
+            .and_then(|header| bearer_token(header.as_bytes()))
+            .is_some_and(|got| got.ct_eq(token.as_bytes()).into())
     }
 }
 
 /// The token of an `Authorization: Bearer <token>` header. The scheme must be
 /// there, in any case: a bare token is refused.
-fn bearer_token(header: &str) -> Option<&str> {
-    let (scheme, token) = header.split_once(' ')?;
-    let token = token.trim_start_matches(' ');
-    (scheme.eq_ignore_ascii_case("bearer") && !token.is_empty() && !token.contains([' ', '\t']))
-        .then_some(token)
+fn bearer_token(header: &[u8]) -> Option<&[u8]> {
+    let (scheme, token) = header.split_at_checked(6)?;
+    let start = token.iter().position(|byte| *byte != b' ')?;
+    let valid = scheme.eq_ignore_ascii_case(b"bearer")
+        && start > 0
+        && !token[start..]
+            .iter()
+            .any(|byte| matches!(byte, b' ' | b'\t'));
+    valid.then_some(&token[start..])
 }
 
 /// Whether a browser sent this request from a page of another origin. Clients

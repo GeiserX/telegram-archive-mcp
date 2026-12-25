@@ -132,7 +132,7 @@ pub fn all(read_only: bool) -> Vec<Tool> {
         tool(
             "search_tag",
             "Find a hashtag",
-            "Find the messages that carry one #hashtag or $CASHTAG, newest first, in one chat or in every chat this login may see. It matches the tag Telegram marked, so it is exact where search_all_chats matches any word that starts the same.",
+            "Find the messages that carry one #hashtag or $CASHTAG, newest first, in one chat or in every chat this login may see. It matches the whole tag in the message text, where search_all_chats also matches longer words that start the same.",
             vec![
                     Param::string("tag", "The tag with its sign, e.g. \"#holiday\" or \"$BTC\".").with("minLength", 2).with("maxLength", 256).required(),
                     Param::string("chat_id", "Search only this chat: its ref from list_chats. Omit for every chat.").with("minLength", 1),
@@ -141,7 +141,7 @@ pub fn all(read_only: bool) -> Vec<Tool> {
             ],
             object(json!({
                 "tag": {"type": "string"},
-                "results": rows("The messages, newest first. Each names its chat; chat.ref is the chat_id other tools take."),
+                "results": rows("The messages, newest first. chat_ref is the chat_id other tools take."),
                 "has_more": {"type": "boolean", "description": "True when more follow; call again with offset + limit."},
                 "truncated": {"type": "boolean", "description": "True when the viewer stopped counting before the end."},
             })),
@@ -298,9 +298,10 @@ fn rows(description: &str) -> Value {
     json!({"type": "array", "description": description, "items": {"type": "object"}})
 }
 
-/// The property an answer carries when hide_pending_media left messages out.
+/// The property an answer carries when hide_pending_media may have left
+/// messages out: the viewer says so for the chat, not for the page.
 fn pending_media_hidden() -> Value {
-    json!({"type": "boolean", "description": "Present and true when hide_pending_media left out messages whose file the archive has not downloaded yet."})
+    json!({"type": "boolean", "description": "Present and true when hide_pending_media is on and the chat has messages whose file the archive has not downloaded yet, so some may be missing here."})
 }
 
 fn messages_output() -> Value {
@@ -385,7 +386,7 @@ impl Query {
     }
 }
 
-const PENDING_NOTE: &str = "hide_pending_media left out messages whose file is not in the archive yet; call again without it to see them.";
+const PENDING_NOTE: &str = "This chat has messages whose file is not in the archive yet, and hide_pending_media leaves them out; call again without it to see them.";
 
 /// Returns the viewer's JSON as text, unchanged for clients that read only
 /// content, and as structuredContent. An array is wrapped as {key: [...]},

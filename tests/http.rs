@@ -3,7 +3,7 @@
 mod common;
 
 use common::Mcp;
-use reqwest::{Method, RequestBuilder, StatusCode};
+use reqwest::{Method, RequestBuilder, StatusCode, header::HeaderValue};
 use serde_json::{Value, json};
 use tokio::{
     io::{AsyncReadExt, AsyncWriteExt},
@@ -250,6 +250,27 @@ async fn refuses_a_body_over_4_mib() {
             break;
         }
     }
+    let mut start = [0; 12];
+    stream.read_exact(&mut start).await.unwrap();
+    assert_eq!(&start, b"HTTP/1.1 413");
+}
+
+#[tokio::test]
+async fn a_token_can_hold_any_character() {
+    let mcp = Mcp::with(NO_VIEWER, Some("contraseña"), &[], false).await;
+    let header = |token: &str| HeaderValue::from_bytes(format!("Bearer {token}").as_bytes());
+    for (token, want) in [("contraseña", 200), ("contrasena", 401)] {
+        let request = list(&mcp).header("authorization", header(token).unwrap());
+        assert_eq!(status(request).await, want, "{token}");
+    }
+}
+
+#[tokio::test]
+async fn a_client_that_asks_before_it_sends_is_refused_at_once() {
+    let mcp = Mcp::new(NO_VIEWER).await;
+    let mut stream = TcpStream::connect(mcp.addr).await.unwrap();
+    let head = "POST /mcp HTTP/1.1\r\nHost: localhost\r\nContent-Length: 5000000\r\nExpect: 100-continue\r\n\r\n";
+    stream.write_all(head.as_bytes()).await.unwrap();
     let mut start = [0; 12];
     stream.read_exact(&mut start).await.unwrap();
     assert_eq!(&start, b"HTTP/1.1 413");

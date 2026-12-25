@@ -3,6 +3,7 @@
 
 pub mod client;
 pub mod config;
+pub mod dotenv;
 pub mod http;
 mod resources;
 pub mod server;
