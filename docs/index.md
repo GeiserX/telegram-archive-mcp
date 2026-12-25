@@ -56,7 +56,7 @@ hide:
 - A chat's messages, newest first, as far back as the archive goes (`get_messages`), or every message of one calendar day in your timezone (`get_messages_by_date`).
 - What was deleted or edited, and the text a message had before each edit (`list_changes`, `get_message_versions`).
 - Every message with a #hashtag (`search_tag`), pinned messages, forum topics (and any tool's messages narrowed to one topic), per-chat statistics, and the archive's totals and health as resources.
-- The photo attached to a message, as an image the model can look at, or the name, type and size of any other file (`get_media`); `list_media` lists a chat's files.
+- The photo attached to a message, as an image the model can look at, or the name, type and size of any other file (`get_media`). `list_media` lists a chat's files.
 
 The full list with every argument is on [Usage](usage.md).
 

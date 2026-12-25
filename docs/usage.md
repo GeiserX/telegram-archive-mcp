@@ -61,9 +61,9 @@ After a search hit, or to see what a `reply_to_msg_id` points at, `get_message_c
 
 `get_messages` pages two ways. `offset` skips that many messages, which gets slower the deeper you go. The keyset cursor does not: pass the `date` and `id` of the last message you received as `before_date` and `before_id`, and the next call returns the messages older than it.
 
-To read forward from a date, pass `after_date`. For the next page, pass the `date` and `id` of the newest message you received as `after_date` and `after_id`. `after_date` needs Archive-TG 10; an older viewer ignores it. `after_id` alone returns the messages right after an id.
+To read forward from a date, pass `after_date`. For the next page, pass the `date` and `id` of the newest message you received as `after_date` and `after_id`. `after_date` needs Archive-TG 10. An older viewer ignores it. `after_id` alone returns the messages right after an id.
 
-Dates are ISO 8601. Archive-TG 10 ends them in `Z`, and 9.x leaves the zone out; both mean UTC. A date you pass without a timezone is UTC too.
+Dates are ISO 8601. Archive-TG 10 ends them in `Z`, and 9.x leaves the zone out. Both mean UTC. A date you pass without a timezone is UTC too.
 
 ### Deleted and edited messages
 
