@@ -10,15 +10,29 @@ os=$1 arch=$2 binary=$3
 version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -1)
 name="telegram-archive-mcp_${version}_${os}_${arch}"
 
+bin=$(basename "$binary")
 mkdir -p dist
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 cp "$binary" LICENSE README.md "$stage"
+chmod 755 "$stage/$bin"
+
+# Name the files: with "." they are stored as "./<file>", and GNU tar then
+# does not find the plain name postinstall.js asks for.
 if [ "$os" = windows ]; then
-  (cd "$stage" && 7z a -tzip -bso0 archive.zip ./*)
-  mv "$stage/archive.zip" "dist/$name.zip"
+  archive="dist/$name.zip"
+  (cd "$stage" && 7z a -tzip -bso0 archive.zip "$bin" LICENSE README.md)
+  mv "$stage/archive.zip" "$archive"
+  tar=$(cygpath -u "$SYSTEMROOT")/System32/tar.exe
 else
-  chmod 755 "$stage/$(basename "$binary")"
-  tar -czf "dist/$name.tar.gz" -C "$stage" .
+  archive="dist/$name.tar.gz"
+  COPYFILE_DISABLE=1 tar -czf "$archive" -C "$stage" "$bin" LICENSE README.md
+  tar=tar
 fi
+
+# Take the binary out the way postinstall.js does.
+mkdir "$stage/out"
+cp "$archive" "$stage/out/archive"
+(cd "$stage/out" && "$tar" -xf archive "$bin")
+cmp "$binary" "$stage/out/$bin"
 ls -l dist

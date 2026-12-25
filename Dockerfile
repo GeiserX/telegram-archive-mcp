@@ -11,10 +11,11 @@ COPY Cargo.toml Cargo.lock ./
 COPY src src
 ARG BUILD_COMMIT=none
 ARG BUILD_DATE=unknown
+ARG TARGETARCH
 # The image already has the toolchain rust-toolchain.toml names, so that file
 # stays out: rustup would fetch the lint components for it.
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
-    --mount=type=cache,target=/src/target \
+    --mount=type=cache,id=archive-tg-mcp-target-$TARGETARCH,target=/src/target \
     cargo build --release --locked && cp target/release/telegram-archive-mcp /
 
 FROM scratch
