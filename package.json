@@ -1,16 +1,17 @@
 {
-  "name": "telegram-archive-mcp",
-  "mcpName": "io.github.GeiserX/telegram-archive-mcp",
-  "version": "0.4.3",
-  "description": "MCP server for Telegram Archive — search and browse Telegram chat history via the Model Context Protocol",
+  "name": "archive-tg-mcp",
+  "mcpName": "io.github.GeiserX/archive-tg-mcp",
+  "version": "0.5.0",
+  "description": "Search and read Telegram chats saved by Archive-TG through the Model Context Protocol",
   "license": "GPL-3.0-or-later",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/GeiserX/telegram-archive-mcp.git"
+    "url": "git+https://github.com/GeiserX/archive-tg-mcp.git"
   },
-  "homepage": "https://github.com/GeiserX/telegram-archive-mcp",
+  "homepage": "https://geiserx.github.io/archive-tg-mcp/",
   "author": "GeiserX",
   "keywords": [
+    "archive-tg",
     "mcp",
     "model-context-protocol",
     "telegram",
@@ -19,7 +20,8 @@
     "message-search"
   ],
   "bin": {
-    "telegram-archive-mcp": "run.js"
+    "archive-tg-mcp": "run.js",
+    "telegram-archive-mcp": "legacy.js"
   },
   "scripts": {
     "postinstall": "node postinstall.js",
@@ -27,6 +29,7 @@
   },
   "files": [
     "run.js",
+    "legacy.js",
     "postinstall.js",
     "checksums.txt"
   ],

@@ -4,4 +4,4 @@ keyFeatures:
   - "Full-text message search, date-range retrieval, and pinned message access"
   - "Read-only resources for archive stats, chat lists, folders, and health"
   - "Listed on the official MCP Registry, Glama, MCPServers.org, mcp.so, and ToolSDK"
-techStack: "Go, MCP-GO, Docker, GoReleaser, npm"
+techStack: "Rust, rmcp, Docker, npm"

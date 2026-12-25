@@ -20,6 +20,6 @@ async function main() {
 }
 
 main().catch((err) => {
-  process.stderr.write(`telegram-archive-mcp: ${err.message}\n`);
+  process.stderr.write(`archive-tg-mcp: ${err.message}\n`);
   process.exit(1);
 });

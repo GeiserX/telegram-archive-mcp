@@ -9,43 +9,58 @@ permissions:
 
 jobs:
   check-version:
-    # Runs before anything publishes: the tag, package.json and server.json must
-    # name the same version, or postinstall.js and the MCP registry would point
-    # at a release that does not match.
+    # Runs before anything publishes: every file that carries the version must
+    # name the tag's, or postinstall.js and the MCP registry would point at a
+    # release that does not match.
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Tag matches package.json and server.json
+      - name: The version files agree with each other and with the tag
         run: |
-          v="${GITHUB_REF_NAME#v}"
-          # server.json carries the version twice: its own, and packages[0].version,
-          # the npm version the MCP registry installs.
-          for field in "package.json:.version" "server.json:.version" "server.json:.packages[0].version"; do
-            f="${field%%:*}"
-            got=$(node -p "require('./$f')${field#*:}")
-            if [ "$got" != "$v" ]; then
-              echo "::error file=$f::${field#*:} is $got, the tag says $v"
+          node --test --test-name-pattern="same version" rename.test.js
+          got=$(node -p "require('./package.json').version")
+          if [ "v$got" != "$GITHUB_REF_NAME" ]; then
+            echo "::error file=package.json::the version is $got, the tag says $GITHUB_REF_NAME"
+            exit 1
+          fi
+          .github/scripts/release-notes.sh "$got"
+      # A new build has other bytes, and npm installs check the archives
+      # against the checksums inside the package.
+      - name: The version is not published yet
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if draft=$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json isDraft -q .isDraft 2> error.txt); then
+            if [ "$draft" = false ]; then
+              echo "::error::$GITHUB_REF_NAME is published; use 'Re-run failed jobs' to finish it, or release a new version"
               exit 1
             fi
-          done
-          # The OCI package is tagged with the version too; the registry would
-          # otherwise point at a different image than the one this tag builds.
-          oci=$(node -p "require('./server.json').packages.find(p => p.registryType === 'oci').identifier")
-          if [ "${oci##*:}" != "v$v" ]; then
-            echo "::error file=server.json::OCI identifier is $oci, the tag says v$v"
+          elif ! grep -qx "release not found" error.txt; then
+            # An outage is not proof that the release does not exist.
+            cat error.txt
             exit 1
           fi
 
-  goreleaser:
+  build:
+    if: github.repository == 'GeiserX/archive-tg-mcp'
     needs: check-version
+    uses: ./.github/workflows/build.yml
+    with:
+      sign: true
+    secrets:
+      MACOS_SIGN_P12: ${{ secrets.MACOS_SIGN_P12 }}
+      MACOS_SIGN_PASSWORD: ${{ secrets.MACOS_SIGN_PASSWORD }}
+      MACOS_NOTARY_ISSUER_ID: ${{ secrets.MACOS_NOTARY_ISSUER_ID }}
+      MACOS_NOTARY_KEY_ID: ${{ secrets.MACOS_NOTARY_KEY_ID }}
+      MACOS_NOTARY_KEY: ${{ secrets.MACOS_NOTARY_KEY }}
+
+  publish:
+    needs: build
     runs-on: ubuntu-latest
     # contents: write publishes the GitHub release. id-token and attestations
-    # write let the job sign build provenance for the archives (see the
-    # attestation step after GoReleaser). Docker Hub and Apple use their own secrets.
+    # write let the job sign build provenance for the archives.
     permissions:
       contents: write
       id-token: write
@@ -53,62 +68,72 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # The changelog is built from the commits since the previous tag; a
-          # shallow clone has none of them and left the v0.3.1 notes empty.
-          fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          go-version-file: go.mod
-      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
-      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+          pattern: archives-*
+          path: dist
+          merge-multiple: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: image-*
+          merge-multiple: true
+      - name: Checksums of the six archives
+        working-directory: dist
+        run: |
+          sha256sum telegram-archive-mcp_* > checksums.txt
+          cat checksums.txt
+          test "$(wc -l < checksums.txt)" -eq 6
+      # Checkable with: gh attestation verify <archive> --repo <owner/repo>
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-checksums: dist/checksums.txt
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
-      # .goreleaser.yaml skips signing when the secrets are absent, which is
-      # right for snapshots and wrong for a release: stop here instead.
-      - name: Require the macOS signing secrets
-        env:
-          MACOS_SIGN_P12: ${{ secrets.MACOS_SIGN_P12 }}
-          MACOS_SIGN_PASSWORD: ${{ secrets.MACOS_SIGN_PASSWORD }}
-          MACOS_NOTARY_ISSUER_ID: ${{ secrets.MACOS_NOTARY_ISSUER_ID }}
-          MACOS_NOTARY_KEY_ID: ${{ secrets.MACOS_NOTARY_KEY_ID }}
-          MACOS_NOTARY_KEY: ${{ secrets.MACOS_NOTARY_KEY }}
+      - name: Push the image
         run: |
-          missing=0
-          for name in MACOS_SIGN_P12 MACOS_SIGN_PASSWORD MACOS_NOTARY_ISSUER_ID MACOS_NOTARY_KEY_ID MACOS_NOTARY_KEY; do
-            if [ -z "${!name}" ]; then
-              echo "::error::secret $name is empty or not set"
-              missing=1
-            fi
+          repo=drumsergio/telegram-archive-mcp
+          for arch in amd64 arm64; do
+            docker load -i "image_$arch.tar.gz"
+            docker tag "archive-tg-mcp:$arch" "$repo:$GITHUB_REF_NAME-$arch"
+            docker push "$repo:$GITHUB_REF_NAME-$arch"
+            case "$GITHUB_REF_NAME" in *-*) continue ;; esac
+            docker tag "archive-tg-mcp:$arch" "$repo:latest-$arch"
+            docker push "$repo:latest-$arch"
           done
-          exit "$missing"
-      - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
-        with:
-          distribution: goreleaser
-          # Exact, like ci.yml's build-arm64 job, so what CI checked is what ships.
-          version: v2.19.0
-          args: release --clean
+          tags=(-t "$repo:$GITHUB_REF_NAME")
+          # A pre-release (v1.0.0-rc.1) never becomes latest.
+          case "$GITHUB_REF_NAME" in *-*) ;; *) tags+=(-t "$repo:latest") ;; esac
+          docker buildx imagetools create "${tags[@]}" \
+            "$repo:$GITHUB_REF_NAME-amd64" "$repo:$GITHUB_REF_NAME-arm64"
+      - name: Publish the GitHub release
         env:
-          GORELEASER_CURRENT_TAG: ${{ github.ref_name }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          MACOS_SIGN_P12: ${{ secrets.MACOS_SIGN_P12 }}
-          MACOS_SIGN_PASSWORD: ${{ secrets.MACOS_SIGN_PASSWORD }}
-          MACOS_NOTARY_ISSUER_ID: ${{ secrets.MACOS_NOTARY_ISSUER_ID }}
-          MACOS_NOTARY_KEY_ID: ${{ secrets.MACOS_NOTARY_KEY_ID }}
-          MACOS_NOTARY_KEY: ${{ secrets.MACOS_NOTARY_KEY }}
-      # Signed build provenance for every archive in checksums.txt, stored by
-      # GitHub and checkable with: gh attestation verify <archive> --repo <owner/repo>
-      # GoReleaser has already published the release here, so a failed
-      # attestation must not stop the npm and registry jobs that follow.
-      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
-        continue-on-error: true
-        with:
-          subject-checksums: dist/checksums.txt
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          .github/scripts/release-notes.sh "${GITHUB_REF_NAME#v}" > notes.md
+          flags=()
+          case "$GITHUB_REF_NAME" in *-*) flags+=(--prerelease) ;; esac
+          # A draft first, so a rerun after a failed upload can finish the job.
+          # Files that are already public stay as they are.
+          draft=$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json isDraft -q .isDraft || echo missing)
+          if [ "$draft" = false ]; then
+            echo "$GITHUB_REF_NAME is already public"
+            exit 0
+          fi
+          if [ "$draft" = missing ]; then
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft \
+              --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md "${flags[@]}"
+          fi
+          gh release upload "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --clobber
+          gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false
 
   npm-publish:
-    needs: goreleaser
+    # The first npm release is manual. Enable automation after the old package is deprecated.
+    # A pre-release goes to GitHub and Docker Hub only.
+    if: vars.MCP_REGISTRY_READY == 'true' && !contains(github.ref_name, '-')
+    needs: publish
     runs-on: ubuntu-latest
     # npm trusted publishing: GitHub's OIDC token proves who publishes, so no NPM_TOKEN to expire.
     permissions:
@@ -118,7 +143,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           # Trusted publishing needs npm 11.5.1+ and Node 22.14+; Node 24 ships both, so no ad-hoc npm install.
           node-version: '24'
@@ -141,10 +166,12 @@ jobs:
           for os_arch in windows_amd64 windows_arm64; do
             grep -Eq "^[0-9a-f]{64}  telegram-archive-mcp_${v}_${os_arch}\.zip$" checksums.txt
           done
-          npm pack --dry-run 2>&1 | grep -q 'checksums.txt'
+          pack=$(npm pack --dry-run --json)
+          jq -e '.[0].files | any(.path == "checksums.txt")' <<< "$pack"
       - run: npm publish --loglevel verbose
 
   mcp-registry:
+    if: vars.MCP_REGISTRY_READY == 'true'
     needs: npm-publish
     permissions:
       contents: read

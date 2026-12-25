@@ -33,4 +33,4 @@ Only the latest version receives security updates. Please always use the most re
 
 ## Contact
 
-For security questions that aren't vulnerabilities, open a regular issue or reach out via the repository's Discussions tab.
+For security questions that aren't vulnerabilities, open a regular issue.

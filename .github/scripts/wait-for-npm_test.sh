@@ -15,8 +15,8 @@ cat > "$tmp/curl" <<'FAKE'
 n=$(( $(cat "$FAKE_CURL_CALLS" 2>/dev/null || echo 0) + 1 ))
 echo "$n" > "$FAKE_CURL_CALLS"
 url="${*: -1}"
-if [ "$url" = "https://registry.npmjs.org/telegram-archive-mcp/1.2.3" ] && [ "$n" -gt "$FAKE_CURL_READY_AFTER" ]; then
-  echo '{"name":"telegram-archive-mcp","version":"1.2.3","mcpName":"io.github.GeiserX/telegram-archive-mcp"}'
+if [ "$url" = "https://registry.npmjs.org/archive-tg-mcp/1.2.3" ] && [ "$n" -gt "$FAKE_CURL_READY_AFTER" ]; then
+  echo '{"name":"archive-tg-mcp","version":"1.2.3","mcpName":"io.github.GeiserX/archive-tg-mcp"}'
   exit 0
 fi
 echo "curl: (22) The requested URL returned error: 404" >&2
@@ -28,7 +28,7 @@ fail=0
 run() { # name, ready-after, want-exit, want-calls, want-output, [args]
   local name="$1" ready="$2" want_exit="$3" want_calls="$4" want_out="$5" code=0
   shift 5
-  [ $# -gt 0 ] || set -- telegram-archive-mcp 1.2.3
+  [ $# -gt 0 ] || set -- archive-tg-mcp 1.2.3
   rm -f "$tmp/calls"
   PATH="$tmp:$PATH" FAKE_CURL_CALLS="$tmp/calls" FAKE_CURL_READY_AFTER="$ready" \
     WAIT_TIMEOUT=2 WAIT_INTERVAL=1 \
@@ -43,14 +43,14 @@ run() { # name, ready-after, want-exit, want-calls, want-output, [args]
   fi
 }
 
-served="npm serves telegram-archive-mcp@1.2.3"
-gave_up="::error::npm still does not serve telegram-archive-mcp@1.2.3"
+served="npm serves archive-tg-mcp@1.2.3"
+gave_up="::error::npm still does not serve archive-tg-mcp@1.2.3"
 usage="::error::usage: wait-for-npm.sh"
 
 run "served at once"                   0  0 1 "$served"
 run "served on the 3rd check"          2  0 3 "$served"
 run "never served, times out"          99 1 3 "$gave_up"
-run "null version from jq, no polling" 0  2 0 "$usage" telegram-archive-mcp null
-run "missing version, no polling"      0  2 0 "$usage" telegram-archive-mcp
+run "null version from jq, no polling" 0  2 0 "$usage" archive-tg-mcp null
+run "missing version, no polling"      0  2 0 "$usage" archive-tg-mcp
 
 exit "$fail"

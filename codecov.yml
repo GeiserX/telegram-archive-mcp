@@ -23,9 +23,5 @@ comment:
   require_head: true
 
 ignore:
-  - "vendor/**"
-  - "**/*_test.go"
-  - "**/testdata/**"
-  - "**/mocks/**"
-  - "**/mock_*.go"
-  - "cmd/**/main.go"
+  - "tests/**"
+  - "src/main.rs"

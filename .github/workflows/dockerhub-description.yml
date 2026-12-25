@@ -8,6 +8,7 @@ permissions:
   contents: read
 jobs:
   update:
+    if: github.repository == 'GeiserX/archive-tg-mcp'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -18,3 +19,4 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
           repository: drumsergio/telegram-archive-mcp
+          short-description: "MCP server for Archive-TG: search and read your Telegram archive"

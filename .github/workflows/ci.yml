@@ -4,89 +4,88 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
 
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  # A newer push replaces the run of a pull request, never one of main.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      - name: Install the pinned toolchain
+        run: rustup toolchain install && rustup component add llvm-tools
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          go-version-file: go.mod
-      - name: gofmt
-        run: |
-          unformatted=$(gofmt -l .)
-          if [ -n "$unformatted" ]; then
-            echo "::error::gofmt would change: $unformatted"
-            exit 1
-          fi
-      - run: go vet ./...
-      - run: go test -v -race -coverprofile=coverage.out ./...
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87 # v2.91.8
+        with:
+          tool: cargo-llvm-cov@0.9.4
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo llvm-cov --locked --lcov --output-path lcov.info
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
       - name: npm installer tests
         run: node --test
-      - name: Wait-for-npm script
-        run: .github/scripts/wait-for-npm_test.sh
+      - name: Release scripts
+        run: |
+          .github/scripts/wait-for-npm_test.sh
+          .github/scripts/release-notes.sh "$(node -p "require('./package.json').version")"
       - name: Upload coverage
-        if: github.event_name == 'push'
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
-          files: coverage.out
+          files: lcov.info
           fail_ci_if_error: false
 
-  govulncheck:
-    runs-on: ubuntu-latest
+  test-os:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          go-version-file: go.mod
-      # Pinned rather than @latest: a new govulncheck release should arrive as a
-      # reviewed change, like every other tool here.
-      - run: go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - run: cargo test --locked
+
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87 # v2.91.8
+        with:
+          tool: cargo-deny@0.22.3
+      - run: cargo deny check
+
+  build:
+    uses: ./.github/workflows/build.yml
 
   build-arm64:
-    # Named build-arm64 because the main ruleset requires a check of that name;
-    # this job covers what the old arm64-only build did and more.
-    # Runs the release's own goreleaser config without publishing: all six
-    # binaries and both Docker images (the arm64 one under QEMU). A broken
-    # .goreleaser.yaml or Dockerfile used to surface only after a tag was cut;
-    # that is how a golang bump once cost duplicacy-cli-cron a burned version.
+    # The main ruleset requires a check of this name. It stands for the whole
+    # build: a job skipped because its needs failed would count as passed, so
+    # it always runs and looks at the result.
+    if: always()
+    needs: build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: go.mod
-      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
-      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-      - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
-        with:
-          distribution: goreleaser
-          version: v2.19.0
-          args: release --snapshot --clean
-      - name: Both images run as non-root and answer on stdio
-        # Both arches: v0.4.0 shipped an amd64 image whose binary could not
-        # start (#63) while this step only ran the arm64 one.
-        run: |
-          for arch in amd64 arm64; do
-            image=$(docker images --format '{{.Repository}}:{{.Tag}}' | grep -- "-$arch\$" | head -1)
-            test -n "$image"
-            test "$(docker image inspect "$image" --format '{{.Config.User}}')" = "65532:65532"
-            printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"ci","version":"0"}}}' \
-              | docker run -i --rm --platform "linux/$arch" "$image" | grep -q '"protocolVersion":"2025-11-25"'
-            echo "$arch ok: $image"
-          done
+      - env:
+          RESULT: ${{ needs.build.result }}
+        run: test "$RESULT" = success
