@@ -14,18 +14,20 @@
 
 <p align="center"><strong>An MCP server for any <a href="https://github.com/GeiserX/Telegram-Archive">Archive-TG</a> instance. LLMs use it to search messages, browse chats and read archived Telegram history.</strong></p>
 
-The npm package is now `archive-tg-mcp` (formerly telegram-archive-mcp). Install it with `npm install -g archive-tg-mcp`. Both `archive-tg-mcp` and `telegram-archive-mcp` run the same server. If your client uses `npx`, change the package argument to `archive-tg-mcp`.
+The npm package is now `archive-tg-mcp` (formerly telegram-archive-mcp). Install it with `npm install -g archive-tg-mcp`. If you have the old package installed globally, run `npm uninstall -g telegram-archive-mcp` first. Both `archive-tg-mcp` and `telegram-archive-mcp` run the same server. If your client uses `npx`, change the package argument to `archive-tg-mcp`.
 
 ## Features
 
+- One small static Rust binary, built on the [official MCP SDK](https://github.com/modelcontextprotocol/rust-sdk). The Docker image is about 10 MB and holds nothing else.
 - Speaks MCP 2026-07-28 and every earlier revision down to 2024-11-05 on stdio and Streamable HTTP. Clients that still use the `initialize` handshake work unchanged.
 - Search one chat or every chat at once, read a chat page by page, one calendar day in your timezone, or the conversation around one message.
-- Forum topics, pinned messages, folders and per-chat statistics.
+- See what was deleted or edited, with the earlier text of an edited message, and find every message with a #hashtag.
+- Forum topics, pinned messages, folders, a chat's files, archived accounts and per-chat statistics.
 - The photo attached to a message, returned as an image the model can look at and scaled to 1568 pixels when larger (`get_media`).
 - Every tool is read-only except `refresh_stats`; `READ_ONLY=1` hides that one too.
-- Signs in to Archive-TG through `/api/login` with `TELEGRAM_ARCHIVE_USER` and `TELEGRAM_ARCHIVE_PASS`.
+- Signs in with a viewer login (`TELEGRAM_ARCHIVE_USER` and `TELEGRAM_ARCHIVE_PASS`) or a share token (`TELEGRAM_ARCHIVE_TOKEN`) that opens only the chats you choose.
 - HTTP listens on loopback by default, checks `Origin`, caps request bodies, and requires `MCP_AUTH_TOKEN` on any other address.
-- Ships as an npm package, a Docker image and multi-arch Go binaries.
+- Works with Archive-TG 10 and 9.x. Ships as an npm package, a Docker image, and binaries for Linux, macOS and Windows on amd64 and arm64.
 
 ## Install
 
@@ -94,22 +96,29 @@ env = { TELEGRAM_ARCHIVE_URL = "http://localhost:8000", TELEGRAM_ARCHIVE_USER = 
 docker run -i --rm -e TELEGRAM_ARCHIVE_URL -e TELEGRAM_ARCHIVE_USER -e TELEGRAM_ARCHIVE_PASS drumsergio/telegram-archive-mcp:vX.Y.Z
 ```
 
+Inside the container `localhost` is the container itself. For a viewer on the same machine, set `TELEGRAM_ARCHIVE_URL` to `http://host.docker.internal:8000` (Docker Desktop) or to the host's address.
+
 The npm package downloads the release binary on first start and checks it against the checksums published with the package, so it also works with npm 12, which skips install scripts. A long-running HTTP server (Docker Compose) and local builds are in [Getting started](https://geiserx.github.io/archive-tg-mcp/getting-started/).
 
 ## Tools
 
 | Tool | What it does |
 |---|---|
-| `list_chats` | Lists chats, most recent first; filter by `search` (name), `archived` or `folder_id`. Each chat's `ref` is the `chat_id` the other tools take. |
-| `list_folders` | Lists your Telegram folders and their ids. |
+| `list_chats` | Lists chats, most recent first; filter by `search` (name), `archived` or `folder`. Each chat's `ref` is the `chat_id` the other tools take. |
+| `list_folders` | Lists your Telegram folders. |
+| `list_accounts` | Lists the Telegram accounts the archive holds. |
 | `search_all_chats` | Searches message text in every chat at once. |
 | `search_messages` | Searches one chat, optionally one forum topic. |
+| `search_tag` | Finds the messages with a #hashtag or $CASHTAG. |
 | `get_messages` | Reads a chat newest first, by offset or keyset cursor, optionally one forum topic. |
 | `get_message_context` | Returns one message with the messages before and after it. |
 | `get_messages_by_date` | Returns every message of one calendar day in a timezone. |
 | `get_pinned_messages` | Returns a chat's pinned messages. |
+| `list_changes` | Lists deleted and edited messages and new transcripts. |
+| `get_message_versions` | Returns the earlier text of an edited message. |
 | `get_topics` | Lists a forum group's topics; their ids feed `topic_id`. |
 | `get_chat_stats` | Message and media counts and size of one chat. |
+| `list_media` | Lists a chat's photos and files. |
 | `get_media` | The photo attached to a message, as an image, or the file's details. |
 | `refresh_stats` | Makes the viewer recalculate archive-wide statistics. Hidden with `READ_ONLY=1`. |
 
@@ -121,7 +130,7 @@ The full documentation is at [geiserx.github.io/archive-tg-mcp](https://geiserx.
 
 - [Getting started](https://geiserx.github.io/archive-tg-mcp/getting-started/): npm, Docker Compose, local build
 - [Configuration](https://geiserx.github.io/archive-tg-mcp/configuration/): environment variables and client configuration
-- [Usage](https://geiserx.github.io/archive-tg-mcp/usage/): the 4 resources and 12 tools, paging, reading one day at a time
+- [Usage](https://geiserx.github.io/archive-tg-mcp/usage/): the 5 resources and 17 tools, paging, reading one day at a time
 - [Development](https://geiserx.github.io/archive-tg-mcp/development/): testing, contributing, credits
 - [Related projects](https://geiserx.github.io/archive-tg-mcp/related/): Archive-TG, other MCP servers, where this one is listed
 

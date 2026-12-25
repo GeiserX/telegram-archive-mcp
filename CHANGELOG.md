@@ -31,6 +31,6 @@ The project is now called **archive-tg-mcp**, like Archive-TG itself, and the se
 - `after_date` on `get_messages`, to read forward from a date, and `offset` on `search_messages`.
 - `folder` on `list_chats`: a folder's `ref`, which is never mixed up with a folder of another account.
 - `TELEGRAM_ARCHIVE_TOKEN`: sign in with a share token instead of a username and password.
-- Viewers in anonymous mode work; the server used to stop because their login sets no cookie.
+- Viewers in anonymous mode work. The server used to stop, because their login sets no cookie.
 
 [0.5.0]: https://github.com/GeiserX/archive-tg-mcp/releases/tag/v0.5.0
