@@ -4,7 +4,7 @@
 [project]
 site_name = "archive-tg-mcp"
 site_url = "https://geiserx.github.io/archive-tg-mcp/"
-site_description = "Let Claude, Cursor or any MCP client search and read the Telegram history you keep with Archive-TG. 4 resources and 12 tools, one Go binary."
+site_description = "Let Claude, Cursor or any MCP client search and read the Telegram history you keep with Archive-TG. 5 resources and 17 tools, one Rust binary."
 repo_url = "https://github.com/GeiserX/archive-tg-mcp"
 repo_name = "GeiserX/archive-tg-mcp"
 edit_uri = "edit/main/docs/"

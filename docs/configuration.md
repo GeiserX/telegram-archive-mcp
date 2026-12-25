@@ -5,6 +5,7 @@
 | `TELEGRAM_ARCHIVE_URL`  | `http://localhost:8000`    | Archive-TG viewer URL (without trailing /). The server warns at startup when it is plain `http` to a public host, because the password would cross the network in cleartext. |
 | `TELEGRAM_ARCHIVE_USER` | _(empty)_                  | Login username for session auth via `/api/login` |
 | `TELEGRAM_ARCHIVE_PASS` | _(empty)_                  | Login password for session auth via `/api/login` |
+| `TELEGRAM_ARCHIVE_TOKEN` | _(empty)_                 | A share token from the viewer. When it is set, the server signs in with it and ignores the username and password. |
 | `READ_ONLY`             | `false`                    | A true value hides `refresh_stats`, the one tool that asks the viewer to do work. `1`, `t`, `true` (or `T`, `TRUE`, `True`) hide it; `0`, `f`, `false` (or `F`, `FALSE`, `False`) or unset keep it. Anything else stops the server, so a typo never leaves it on. |
 | `TRANSPORT`             | `http` (`stdio` in Docker and npm) | `stdio` or `http` |
 | `LISTEN_ADDR`           | `127.0.0.1:8080` (`0.0.0.0:8080` in Docker) | HTTP listen address |
@@ -12,6 +13,14 @@
 | `MCP_ALLOWED_ORIGINS`   | _(empty)_                  | Comma-separated browser origins (e.g. `https://inspector.example`) allowed to call `/mcp` cross-origin. They pass the Origin check, get CORS headers, and their preflight is answered without the token. Requests without an `Origin` header, which is every non-browser client, are not affected. |
 
 Put them in a `.env` file (from `.env.example`) or set them in the environment.
+
+## Which login to use
+
+Create a viewer login for this server in Archive-TG, instead of using the master login. You then choose which chats an assistant can read, and you can remove the login without changing your own. A share token does the same without a username.
+
+Two features need the master login: the `refresh_stats` tool and the `telegram-archive://status` resource.
+
+The viewer keeps at most 10 sessions per login. Each start of this server opens one, so with a login of its own it never signs you out of the browser.
 
 ## Client configuration
 
@@ -54,7 +63,7 @@ The server speaks MCP 2026-07-28 and every earlier revision down to 2024-11-05, 
 ## HTTP hardening
 
 - `Origin` is checked on every request: a browser page from another site gets 403 unless its origin is in `MCP_ALLOWED_ORIGINS`.
-- Request bodies over 4 MiB are refused, and slow or idle connections are closed (10 s for headers, 60 s for the request, 120 s idle).
+- Request bodies over 4 MiB are refused, and slow or idle connections are closed (30 s for headers or between requests, 60 s for the body).
 - A request that arrives over the loopback interface must name the loopback in `Host` (`localhost`, `127.0.0.1` or `[::1]`), which stops a DNS-rebinding page from reaching the server. A reverse proxy on the same machine should set `Host` to `localhost` when it forwards.
 - The endpoint is stateless: it never issues an `Mcp-Session-Id`.
-- `GET /mcp` answers 405 to a 2026-07-28 client. A legacy client gets an event stream that stays empty, since the server pushes no notifications.
+- `/mcp` takes `POST` only and answers with JSON. `GET` and `DELETE` get 405: the server pushes no notifications and keeps no sessions, so there is no stream to open.
