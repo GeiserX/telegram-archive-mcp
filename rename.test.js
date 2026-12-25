@@ -16,9 +16,19 @@ test("the registry, npm and image label identify the same server", () => {
   assert.equal(pkg.mcpName, server.name);
   const npm = server.packages.find(p => p.registryType === "npm");
   assert.equal(npm.identifier, pkg.name);
-  assert.equal(npm.version, pkg.version);
   const dockerfile = fs.readFileSync(path.join(__dirname, "Dockerfile"), "utf8");
   assert.ok(dockerfile.includes(`LABEL io.modelcontextprotocol.server.name="${server.name}"`));
+});
+
+test("every file that carries the version names the same version", () => {
+  const cargo = file => fs.readFileSync(path.join(__dirname, file), "utf8")
+    .match(/^name = "archive-tg-mcp"\r?\nversion = "(.+)"/m)[1];
+  assert.equal(cargo("Cargo.toml"), pkg.version);
+  assert.equal(cargo("Cargo.lock"), pkg.version);
+  assert.equal(server.version, pkg.version);
+  const [npm, oci] = ["npm", "oci"].map(type => server.packages.find(p => p.registryType === type));
+  assert.equal(npm.version, pkg.version);
+  assert.equal(oci.identifier, `drumsergio/telegram-archive-mcp:v${pkg.version}`);
 });
 
 test("both npm commands and the old package forward arguments over stdio", t => {

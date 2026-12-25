@@ -4,26 +4,26 @@
   "title": "Archive-TG MCP",
   "description": "Search and read Telegram chats saved by Archive-TG",
   "repository": {
-    "url": "https://github.com/GeiserX/telegram-archive-mcp",
+    "url": "https://github.com/GeiserX/archive-tg-mcp",
     "source": "github",
     "id": "1198347244"
   },
-  "websiteUrl": "https://geiserx.github.io/telegram-archive-mcp/",
+  "websiteUrl": "https://geiserx.github.io/archive-tg-mcp/",
   "icons": [
     {
-      "src": "https://raw.githubusercontent.com/GeiserX/telegram-archive-mcp/main/docs/images/icon.svg",
+      "src": "https://raw.githubusercontent.com/GeiserX/archive-tg-mcp/main/docs/images/icon.svg",
       "mimeType": "image/svg+xml",
       "sizes": [
         "any"
       ]
     }
   ],
-  "version": "0.4.3",
+  "version": "0.5.0",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "archive-tg-mcp",
-      "version": "0.4.3",
+      "version": "0.5.0",
       "transport": {
         "type": "stdio"
       },
@@ -50,6 +50,13 @@
           "isSecret": true
         },
         {
+          "name": "TELEGRAM_ARCHIVE_TOKEN",
+          "description": "Archive-TG share token, to sign in without a username and password",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": true
+        },
+        {
           "name": "READ_ONLY",
           "description": "Set to true to hide refresh_stats, the one tool that asks the viewer to do work",
           "isRequired": false,
@@ -60,7 +67,7 @@
     },
     {
       "registryType": "oci",
-      "identifier": "drumsergio/telegram-archive-mcp:v0.4.3",
+      "identifier": "drumsergio/telegram-archive-mcp:v0.5.0",
       "transport": {
         "type": "stdio"
       },
@@ -82,6 +89,13 @@
         {
           "name": "TELEGRAM_ARCHIVE_PASS",
           "description": "Archive-TG login password",
+          "isRequired": false,
+          "format": "string",
+          "isSecret": true
+        },
+        {
+          "name": "TELEGRAM_ARCHIVE_TOKEN",
+          "description": "Archive-TG share token, to sign in without a username and password",
           "isRequired": false,
           "format": "string",
           "isSecret": true

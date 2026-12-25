@@ -1,6 +1,6 @@
 {
   "name": "telegram-archive-mcp",
-  "version": "0.4.4",
+  "version": "0.5.0",
   "description": "Compatibility command for archive-tg-mcp",
   "license": "GPL-3.0-or-later",
   "bin": {
@@ -8,7 +8,7 @@
   },
   "files": ["run.js"],
   "dependencies": {
-    "archive-tg-mcp": "0.4.4"
+    "archive-tg-mcp": "0.5.0"
   },
   "engines": {
     "node": ">=18"

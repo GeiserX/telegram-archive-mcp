@@ -1,34 +1,46 @@
-# CLAUDE.md — Telegram Archive MCP
+# CLAUDE.md — Archive-TG MCP
 
 ## Project Overview
 
-MCP Server for Telegram-Archive — search messages, browse chats, and access archived Telegram history via MCP.
+MCP server for Archive-TG: search messages, browse chats and read archived Telegram history from any MCP client.
 
-- **Repo:** [GeiserX/telegram-archive-mcp](https://github.com/GeiserX/telegram-archive-mcp)
-- **Language:** Go
-- **License:** GPL-3.0
-- **Parent project:** [GeiserX/Telegram-Archive](https://github.com/GeiserX/Telegram-Archive)
+- **Repo:** [GeiserX/archive-tg-mcp](https://github.com/GeiserX/archive-tg-mcp)
+- **Language:** Rust (the version in `rust-toolchain.toml`)
+- **License:** GPL-3.0-or-later
+- **Parent project:** [Archive-TG](https://github.com/GeiserX/Telegram-Archive)
 
 ## Architecture
 
-MCP (Model Context Protocol) server built in Go. Exposes tools and resources for AI assistants to interact with Telegram-Archive functionality.
+It reads the Archive-TG viewer through its HTTP API and exposes it as MCP tools and resources, over stdio or stateless Streamable HTTP. It is built on `rmcp`, the official SDK.
 
 ### Key Files
 
-- `cmd/server/main.go`: entry point, `newServer` (capabilities, instructions, cache hints) and the HTTP handler (auth, Origin check, body cap, timeouts)
-- `internal/tools/`: one file per MCP tool; `common.go` holds the shared annotations, argument helpers and output schemas
-- `internal/resources/`: the four `telegram-archive://` resources
-- `client/telegram_archive.go`: the HTTP client for the Telegram-Archive viewer API
+- `src/main.rs`: flags, `.env`, and the choice of transport
+- `src/config.rs`: every environment variable
+- `src/client.rs`: the HTTP client for the viewer (sign-in, session, redirects, error sentences)
+- `src/server.rs`: the MCP handler (instructions, cache hints, tool and resource calls)
+- `src/http.rs`: the `/mcp` endpoint (token, Origin, Host, CORS, body limit, timeouts)
+- `src/tools/mod.rs`: the table of tools with their schemas, and the dispatch; the longer tools have a file each
+- `src/tools/args.rs`: input schemas and the check of a call against them
+- `src/resources.rs`: the five `telegram-archive://` resources
 - `postinstall.js`, `run.js`: npm installer (verifies against the bundled `checksums.txt`) and launcher
-- `Dockerfile`, `.goreleaser.yaml`: the image copies the GoReleaser binary and runs as a non-root user
+- `Dockerfile`: builds the static Linux binary; the release takes its Linux archives out of this image
+- `.github/workflows/build.yml`: the archives and images, for CI and for `release.yml`
 
-The server speaks MCP 2026-07-28 and the legacy handshake down to 2024-11-05. Keep both eras working: the tests in `cmd/server/protocol_test.go` and `http_test.go` cover each.
+### Rules
+
+- The server speaks MCP 2026-07-28 and the legacy handshake down to 2024-11-05. Keep both working: `tests/cli.rs` and `tests/http.rs` cover each.
+- The executable, the release archives and the Docker image keep the name `telegram-archive-mcp`, because existing installs use it.
+- An error never carries the viewer's own text or address: it goes to the model.
+- A new tool needs a row in `tools::all`, an arm in `dispatch`, and a call in `tests/tools.rs`, which fails without one.
+- The version is in `Cargo.toml`, `Cargo.lock`, `package.json` and `server.json`; `rename.test.js` checks that they agree.
 
 ## Development
 
 ```bash
-go build -o telegram-archive-mcp ./cmd/server
-go test ./...
+cargo test
+cargo clippy --all-targets -- -D warnings
+cargo fmt --check
 node --test
 ```
 

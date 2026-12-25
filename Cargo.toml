@@ -1,0 +1,52 @@
+[package]
+name = "archive-tg-mcp"
+version = "0.5.0"
+edition = "2024"
+rust-version = "1.100"
+description = "MCP server that lets any AI agent search and read the Telegram history kept by Archive-TG"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/GeiserX/archive-tg-mcp"
+homepage = "https://geiserx.github.io/archive-tg-mcp/"
+publish = false
+
+[lib]
+name = "archive_tg_mcp"
+
+# The release archives and the executable keep the name existing installers use.
+[[bin]]
+name = "telegram-archive-mcp"
+path = "src/main.rs"
+
+[dependencies]
+base64 = "0.23"
+bytes = "1"
+dotenvy = "0.15"
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+http = "1"
+http-body-util = "0.1"
+hyper = { version = "1", features = ["http1", "server"] }
+hyper-util = { version = "0.1", features = ["server", "server-graceful", "tokio"] }
+image = { version = "0.25", default-features = false, features = ["gif", "jpeg", "png", "webp"] }
+# The bundled timezone database: the container image has no zoneinfo.
+jiff = { version = "1", default-features = false, features = ["std", "tzdb-bundle-always"] }
+percent-encoding = "2"
+reqwest = { version = "0.13", default-features = false, features = ["rustls"] }
+rmcp = { version = "3.17", default-features = false, features = ["server", "transport-io", "transport-streamable-http-server"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+subtle = "2"
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
+tokio-util = "0.7"
+
+[dev-dependencies]
+jsonschema = { version = "0.67", default-features = false }
+tempfile = "3"
+wiremock = "0.6"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[profile.release]
+codegen-units = 1
+lto = true
+strip = true
