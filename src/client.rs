@@ -1,7 +1,11 @@
 //! HTTP client for the viewer's API. It signs in once, keeps the session
 //! cookie in memory and signs in again when the viewer answers 401.
 
-use std::{fmt, net::IpAddr, time::Duration};
+use std::{
+    fmt,
+    net::IpAddr,
+    time::{Duration, Instant},
+};
 
 use percent_encoding::{AsciiSet, NON_ALPHANUMERIC, utf8_percent_encode};
 use reqwest::{
@@ -124,9 +128,7 @@ impl Client {
         // Redirects are followed by `send`, which keeps the cookie when the
         // viewer's own proxy moves http to https.
         let builder = || {
-            let builder = reqwest::Client::builder()
-                .timeout(TIMEOUT)
-                .redirect(Policy::none());
+            let builder = reqwest::Client::builder().redirect(Policy::none());
             if is_loopback_url(base) {
                 // HTTP_PROXY names a proxy on another machine, whose localhost
                 // is not this one.
@@ -210,8 +212,13 @@ impl Client {
         cookie: Option<&str>,
         mut body: Option<String>,
     ) -> Result<Response, Error> {
+        // One limit for every hop and for reading the last one's body.
+        let deadline = Instant::now() + TIMEOUT;
         for _ in 0..=MAX_REDIRECTS {
-            let mut request = self.http.request(method.clone(), url.clone());
+            let mut request = self
+                .http
+                .request(method.clone(), url.clone())
+                .timeout(deadline.saturating_duration_since(Instant::now()));
             if let Some(cookie) = cookie {
                 request = request.header(COOKIE, format!("viewer_auth={cookie}"));
             }

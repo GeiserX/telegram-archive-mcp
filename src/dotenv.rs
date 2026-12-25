@@ -51,8 +51,9 @@ fn without_comment(value: &str) -> &str {
     if value.starts_with('#') {
         return "";
     }
-    let end = value.find(" #").or_else(|| value.find("\t#"));
-    value[..end.unwrap_or(value.len())].trim_end()
+    let ends = [value.find(" #"), value.find("\t#")];
+    let end = ends.into_iter().flatten().min().unwrap_or(value.len());
+    value[..end].trim_end()
 }
 
 #[cfg(test)]
@@ -68,6 +69,7 @@ mod tests {
             ("P=a=b#c", "a=b#c"),
             ("  export P = x  ", "x"),
             ("P=x # note", "x"),
+            ("P=x\t# viewer #1", "x"),
             ("P=# note", ""),
             ("P=", ""),
             ("P='a # b' # note", "a # b"),

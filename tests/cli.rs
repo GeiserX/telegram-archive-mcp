@@ -27,7 +27,11 @@ fn command(vars: &[(&str, &str)]) -> Command {
     ] {
         command.env_remove(name);
     }
-    command.envs(vars.iter().copied()).stdin(Stdio::null());
+    command
+        .envs(vars.iter().copied())
+        // Not the checkout, which can hold a developer's .env.
+        .current_dir(env!("CARGO_TARGET_TMPDIR"))
+        .stdin(Stdio::null());
     command
 }
 
@@ -114,7 +118,6 @@ fn every_way_to_name_an_address_takes_ipv4_clients() {
             .port();
         let addr = format!("{host}:{port}");
         let mut child = command(&[("LISTEN_ADDR", &addr), ("MCP_AUTH_TOKEN", "t")])
-            .current_dir(std::env::temp_dir())
             .stderr(Stdio::piped())
             .spawn()
             .unwrap();

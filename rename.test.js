@@ -31,7 +31,9 @@ test("every file that carries the version names the same version", () => {
   assert.equal(oci.identifier, `drumsergio/telegram-archive-mcp:v${pkg.version}`);
 });
 
-test("both npm commands and the old package forward arguments over stdio", t => {
+// The stand-in binary is a shell script, which Windows cannot run.
+const skip = process.platform === "win32" && "needs a POSIX shell";
+test("both npm commands and the old package forward arguments over stdio", { skip }, t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "archive-tg-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const source = path.join(root, "release");
