@@ -26,6 +26,16 @@ jobs:
             exit 1
           fi
           .github/scripts/release-notes.sh "$got"
+      # A new build has other bytes, and npm installs check the archives
+      # against the checksums inside the package.
+      - name: The version is not published yet
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json isDraft -q .isDraft)" = false ]; then
+            echo "::error::$GITHUB_REF_NAME is published; use 'Re-run failed jobs' to finish it, or release a new version"
+            exit 1
+          fi
 
   build:
     if: github.repository == 'GeiserX/archive-tg-mcp'
@@ -83,6 +93,9 @@ jobs:
             docker load -i "image_$arch.tar.gz"
             docker tag "archive-tg-mcp:$arch" "$repo:$GITHUB_REF_NAME-$arch"
             docker push "$repo:$GITHUB_REF_NAME-$arch"
+            case "$GITHUB_REF_NAME" in *-*) continue ;; esac
+            docker tag "archive-tg-mcp:$arch" "$repo:latest-$arch"
+            docker push "$repo:latest-$arch"
           done
           tags=(-t "$repo:$GITHUB_REF_NAME")
           # A pre-release (v1.0.0-rc.1) never becomes latest.
@@ -100,12 +113,8 @@ jobs:
           gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 ||
             gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft \
               --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md "${flags[@]}"
-          # Published archives never change: npm installs check them against the
-          # checksums inside the package.
-          if [ "$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json isDraft -q .isDraft)" = true ]; then
-            gh release upload "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --clobber
-            gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false
-          fi
+          gh release upload "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --clobber
+          gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false
 
   npm-publish:
     # The first npm release is manual. Enable automation after the old package is deprecated.
