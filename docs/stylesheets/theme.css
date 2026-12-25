@@ -81,8 +81,8 @@
 }
 
 /* Dark scheme: the link colour is #2dd4bf, and white on it is 1.9:1. */
-[data-md-color-scheme="slate"] .md-typeset .md-button:focus,
-[data-md-color-scheme="slate"] .md-typeset .md-button:hover {
+[data-md-color-scheme="slate"] .md-typeset .md-button:not(.md-button--primary):focus,
+[data-md-color-scheme="slate"] .md-typeset .md-button:not(.md-button--primary):hover {
   color: #0e1621;
 }
 

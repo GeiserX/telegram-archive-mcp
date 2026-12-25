@@ -14,7 +14,7 @@
 
 Set them in the environment. Over HTTP, the server also reads a `.env` file in its working directory (start from `.env.example`), and the environment wins over the file. On stdio, the default in Docker and npm, it does not read `.env`: put the variables in your MCP client's configuration.
 
-A value in `.env` is read as it is written, up to the end of the line. Put it in single quotes when it contains ` #` or starts with a quote.
+A value in `.env` is read as it is written, up to the end of the line. Put it in single quotes when it contains ` #` or starts with a double quote. Put it in double quotes when it starts with an apostrophe.
 
 ## Which login to use
 
