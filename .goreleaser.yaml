@@ -1,10 +1,11 @@
 version: 2
 
+# Keep the release archive and executable names stable for existing installers.
 project_name: telegram-archive-mcp
 release:
   github:
     owner: GeiserX
-    name: telegram-archive-mcp
+    name: archive-tg-mcp
   draft: false
   prerelease: auto # tag "v0.3.0-rc1" becomes pre-release
 

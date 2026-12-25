@@ -189,7 +189,7 @@ func insecureArchiveURL(raw string) bool {
 
 // instructions tell the model how the tools fit together. Clients receive
 // them in initialize (legacy) and server/discover (2026-07-28).
-const instructions = `Read access to a Telegram Archive backup (chats, messages, photos) through its web viewer. Nothing here talks to Telegram or changes a message.
+const instructions = `Read access to an Archive-TG backup (chats, messages, photos) through its web viewer. Nothing here talks to Telegram or changes a message.
 
 Start with list_chats (search filters by chat name) or search_all_chats (finds words in every chat). A chat's ref is the chat_id every other tool takes; it is not the numeric Telegram id.
 - One known chat: search_messages, or get_messages (newest first; page older with the before_date + before_id cursor).
@@ -208,14 +208,14 @@ type serverOptions struct {
 // newServer builds the MCP server with every resource and tool registered.
 func newServer(c *client.Client, opts serverOptions, extra ...server.ServerOption) *server.MCPServer {
 	s := server.NewMCPServer(
-		"Telegram-Archive MCP Bridge",
+		"Archive-TG MCP Bridge",
 		version.Version,
 		append([]server.ServerOption{
-			server.WithTitle("Telegram Archive"),
-			server.WithDescription("Search and read the Telegram history kept by a Telegram Archive backup."),
-			server.WithWebsiteURL("https://geiserx.github.io/telegram-archive-mcp/"),
+			server.WithTitle("Archive-TG MCP"),
+			server.WithDescription("Search and read the Telegram history kept by an Archive-TG backup."),
+			server.WithWebsiteURL("https://geiserx.github.io/archive-tg-mcp/"),
 			server.WithIcons(mcp.Icon{
-				Src:      "https://raw.githubusercontent.com/GeiserX/telegram-archive-mcp/main/docs/images/icon.svg",
+				Src:      "https://raw.githubusercontent.com/GeiserX/archive-tg-mcp/main/docs/images/icon.svg",
 				MIMEType: "image/svg+xml",
 				Sizes:    []string{"any"},
 			}),
@@ -270,11 +270,11 @@ func main() {
 	if len(os.Args) > 1 {
 		switch os.Args[1] {
 		case "--help", "-h":
-			fmt.Fprintf(os.Stderr, "Telegram-Archive MCP Bridge %s\n\n", version.String())
+			fmt.Fprintf(os.Stderr, "Archive-TG MCP Bridge %s\n\n", version.String())
 			fmt.Fprintln(os.Stderr, "Environment variables:")
 			fmt.Fprintln(os.Stderr, "  TRANSPORT              stdio or http (default: http)")
 			fmt.Fprintln(os.Stderr, "  LISTEN_ADDR            HTTP listen address (default: 127.0.0.1:8080)")
-			fmt.Fprintln(os.Stderr, "  TELEGRAM_ARCHIVE_URL   Base URL of the Telegram Archive instance")
+			fmt.Fprintln(os.Stderr, "  TELEGRAM_ARCHIVE_URL   Base URL of the Archive-TG instance")
 			fmt.Fprintln(os.Stderr, "  TELEGRAM_ARCHIVE_USER  Username for authentication")
 			fmt.Fprintln(os.Stderr, "  TELEGRAM_ARCHIVE_PASS  Password for authentication")
 			fmt.Fprintln(os.Stderr, "  MCP_AUTH_TOKEN         Bearer token for HTTP; required when LISTEN_ADDR is not loopback")
@@ -287,7 +287,7 @@ func main() {
 		}
 	}
 
-	log.Printf("Telegram-Archive MCP %s starting...", version.String())
+	log.Printf("Archive-TG MCP %s starting...", version.String())
 
 	cfg := config.Load()
 	if insecureArchiveURL(cfg.BaseURL) {
@@ -310,7 +310,7 @@ func main() {
 	transport := strings.ToLower(os.Getenv("TRANSPORT"))
 	if transport == "stdio" {
 		stdioSrv := server.NewStdioServer(s)
-		log.Println("Telegram-Archive MCP bridge running on stdio")
+		log.Println("Archive-TG MCP bridge running on stdio")
 		if err := stdioSrv.Listen(ctx, os.Stdin, os.Stdout); err != nil && ctx.Err() == nil {
 			log.Fatalf("stdio server error: %v", err)
 		}
@@ -334,9 +334,9 @@ func main() {
 	}
 	srv := newHTTPServer(addr, handler)
 	if authToken != "" {
-		log.Printf("Telegram-Archive MCP bridge listening on %s (auth enabled)", addr)
+		log.Printf("Archive-TG MCP bridge listening on %s (auth enabled)", addr)
 	} else {
-		log.Printf("Telegram-Archive MCP bridge listening on %s", addr)
+		log.Printf("Archive-TG MCP bridge listening on %s", addr)
 	}
 	serveErr := make(chan error, 1)
 	go func() { serveErr <- srv.ListenAndServe() }()
