@@ -15,8 +15,10 @@ use archive_tg_mcp::{
     version,
 };
 use rmcp::{ServiceExt, service::ServerInitializeError, transport::stdio};
+use serde::de::IgnoredAny;
 use socket2::{Domain, Socket, Type};
 use tokio::net::{TcpListener, lookup_host};
+use tokio_util::io::InspectReader;
 
 fn main() -> ExitCode {
     // MCP clients probe with these. stdout belongs to the protocol.
@@ -137,8 +139,36 @@ fn listen_dual_stack(port: u16) -> io::Result<TcpListener> {
     TcpListener::from_std(socket.into())
 }
 
+/// rmcp skips a line that is not JSON without a word, as the other MCP SDKs do:
+/// it has no id to answer. The log says so, and never shows the line itself.
+fn log_bad_json(line: &mut Vec<u8>, bytes: &[u8]) {
+    // rmcp drops longer lines itself.
+    const MAX_LINE: usize = 16 << 20;
+    for part in bytes.split_inclusive(|byte| *byte == b'\n') {
+        if line.len() <= MAX_LINE {
+            line.extend_from_slice(part);
+        }
+        if !part.ends_with(b"\n") {
+            continue;
+        }
+        let whole = std::mem::take(line);
+        let text = whole.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(&whole);
+        if whole.len() <= MAX_LINE
+            && !text.trim_ascii().is_empty()
+            && let Err(error) = serde_json::from_slice::<IgnoredAny>(text)
+        {
+            eprintln!(
+                "ignored a message on stdin that is not valid JSON, so it gets no answer: {error}"
+            );
+        }
+    }
+}
+
 async fn serve_stdio(server: Server) -> Result<(), String> {
-    let running = match server.serve(stdio()).await {
+    let (stdin, stdout) = stdio();
+    let mut line = Vec::new();
+    let stdin = InspectReader::new(stdin, move |bytes: &[u8]| log_bad_json(&mut line, bytes));
+    let running = match server.serve((stdin, stdout)).await {
         Ok(running) => running,
         // The client closed stdin before it said anything.
         Err(ServerInitializeError::ConnectionClosed(_)) => return Ok(()),

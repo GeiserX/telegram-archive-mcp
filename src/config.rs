@@ -112,11 +112,18 @@ pub fn insecure_archive_url(raw: &str) -> bool {
         return false;
     };
     match host.trim_matches(['[', ']']).parse::<IpAddr>() {
-        Ok(IpAddr::V4(ip)) => !(ip.is_loopback() || ip.is_private() || ip.is_link_local()),
+        Ok(IpAddr::V4(ip)) => {
+            // 100.64.0.0/10 is what Tailscale and other private networks use.
+            let shared = matches!(ip.octets(), [100, 64..=127, ..]);
+            !(ip.is_loopback() || ip.is_private() || ip.is_link_local() || shared)
+        }
         Ok(IpAddr::V6(ip)) => {
             !(ip.is_loopback() || ip.is_unique_local() || ip.is_unicast_link_local())
         }
-        Err(_) => host.contains('.'),
+        Err(_) => {
+            let private = [".internal", ".local", ".lan", ".ts.net"];
+            host.contains('.') && !private.iter().any(|suffix| host.ends_with(suffix))
+        }
     }
 }
 
@@ -230,6 +237,15 @@ mod tests {
             ("http://192.168.1.10:8000", false),
             ("http://[fd00::1]:8000", false),
             ("https://archive.example.com", false),
+            ("http://host.docker.internal:8000", false),
+            ("http://nas.local:8000", false),
+            ("http://nas.lan", false),
+            ("http://nas.tail1234.ts.net:8000", false),
+            ("http://100.64.0.1:8000", false),
+            ("http://100.127.255.254", false),
+            ("http://100.63.0.1", true),
+            ("http://100.128.0.1", true),
+            ("http://local.example.com", true),
             ("http://archive.example.com", true),
             ("http://203.0.113.7:8000", true),
             ("http://[2001:db8::1]:8000/api", true),

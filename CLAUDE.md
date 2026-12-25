@@ -7,7 +7,7 @@ MCP server for Archive-TG: search messages, browse chats and read archived Teleg
 - **Repo:** [GeiserX/archive-tg-mcp](https://github.com/GeiserX/archive-tg-mcp)
 - **Language:** Rust (the version in `rust-toolchain.toml`)
 - **License:** GPL-3.0-or-later
-- **Parent project:** [Archive-TG](https://github.com/GeiserX/Telegram-Archive)
+- **Parent project:** [Archive-TG](https://github.com/GeiserX/Archive-TG)
 
 ## Architecture
 

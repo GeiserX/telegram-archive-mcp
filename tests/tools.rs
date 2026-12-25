@@ -2,13 +2,13 @@
 
 mod common;
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashMap};
 
 use common::{Mcp, ids, on_get, queries, viewer};
 use serde_json::{Value, json};
 use wiremock::{
     Mock, MockServer, Request, ResponseTemplate,
-    matchers::{method, path, query_param},
+    matchers::{method, path},
 };
 
 const MESSAGES: &str = "/api/chats/c1/messages";
@@ -115,9 +115,9 @@ fn calls() -> Vec<(&'static str, Value, &'static str, &'static str)> {
         ),
         (
             "get_message_context",
-            json!({"chat_id": "c1", "message_id": 10, "before": 1, "after": 0}),
+            json!({"chat_id": "c1", "message_id": 10, "before": 0, "after": 0}),
             MESSAGES,
-            "limit=2&before_id=11",
+            "limit=1&before_id=11",
         ),
         (
             "get_message_versions",
@@ -431,38 +431,81 @@ async fn says_when_messages_were_left_out() {
     );
 }
 
-#[tokio::test]
-async fn context_reads_both_sides_oldest_first() {
+/// Serves one page of `rows`, which are in date order, the way each viewer
+/// version does. A lone id cursor goes by id. 9.x ignores after_date.
+async fn chat_viewer(rows: Vec<Value>, version: u8) -> MockServer {
     let viewer = viewer().await;
-    let date = "2026-06-10T10:00:00Z";
     Mock::given(path(MESSAGES))
-        .and(query_param("before_id", "11"))
-        .and(query_param("limit", "3"))
-        .respond_with(
-            ResponseTemplate::new(200).set_body_json(json!([message(10, date), message(8, date)])),
-        )
+        .respond_with(move |request: &Request| {
+            let query: HashMap<String, String> = request.url.query_pairs().into_owned().collect();
+            let id = |row: &Value| row["id"].as_i64().unwrap();
+            let number = |name: &str| query.get(name).map(|raw| raw.parse::<i64>().unwrap());
+            let limit = number("limit").unwrap() as usize;
+            let date = |row: &Value| {
+                row["date"]
+                    .as_str()
+                    .unwrap()
+                    .trim_end_matches('Z')
+                    .to_owned()
+            };
+            let mut rows = rows.clone();
+            let mut page: Vec<Value>;
+            if let Some(before) = number("before_id") {
+                if let Some(day) = query.get("before_date") {
+                    rows.retain(|row| (date(row), id(row)) < (day.clone(), before));
+                } else {
+                    rows.sort_by_key(id);
+                    rows.retain(|row| id(row) < before);
+                }
+                page = rows.into_iter().rev().take(limit).collect();
+            } else {
+                let after = number("after_id").unwrap();
+                match query.get("after_date").filter(|_| version >= 10) {
+                    Some(day) => rows.retain(|row| (date(row), id(row)) > (day.clone(), after)),
+                    None => {
+                        rows.sort_by_key(id);
+                        rows.retain(|row| id(row) > after);
+                    }
+                }
+                page = rows.into_iter().take(limit).collect();
+                page.reverse();
+            }
+            ResponseTemplate::new(200).set_body_json(page)
+        })
         .mount(&viewer)
         .await;
-    Mock::given(path(MESSAGES))
-        .and(query_param("after_id", "10"))
-        .and(query_param("limit", "5"))
-        .respond_with(
-            ResponseTemplate::new(200).set_body_json(json!([message(14, date), message(12, date)])),
-        )
-        .mount(&viewer)
-        .await;
-    let mcp = Mcp::new(&viewer.uri()).await;
-    let answer = mcp
-        .ok(
-            "get_message_context",
-            json!({"chat_id": "c1", "message_id": 10, "before": 2}),
-        )
-        .await;
-    assert_eq!(ids(&answer["messages"]), [8, 10, 12, 14]);
-    assert_eq!(
-        (&answer["before"], &answer["after"]),
-        (&json!(1), &json!(2))
-    );
+    viewer
+}
+
+#[tokio::test]
+async fn context_follows_the_dates_when_the_ids_are_out_of_order() {
+    // The third date is shared: the id orders it.
+    let imported = [7, 2, 5, 9, 1, 10, 3, 8, 4, 6];
+    for (version, order, id, want) in [
+        (10, imported, 1, vec![5, 9, 1, 10, 3]),
+        (10, imported, 9, vec![2, 5, 9, 1, 10]),
+        (10, imported, 7, vec![7, 2, 5]),
+        (10, imported, 6, vec![8, 4, 6]),
+        // The two next ids are 2, which is older, and 3.
+        (9, imported, 1, vec![5, 9, 1, 3]),
+        (9, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 5, vec![3, 4, 5, 6, 7]),
+    ] {
+        let rows = order.iter().enumerate().map(|(at, id)| {
+            let minute = if at == 3 { 2 } else { at };
+            let zone = if version == 10 { "Z" } else { "" };
+            message(*id, &format!("2026-06-10T10:0{minute}:00{zone}"))
+        });
+        let viewer = chat_viewer(rows.collect(), version).await;
+        let mcp = Mcp::new(&viewer.uri()).await;
+        let arguments = json!({"chat_id": "c1", "message_id": id, "before": 2, "after": 2});
+        let answer = mcp.ok("get_message_context", arguments).await;
+        assert_eq!(ids(&answer["messages"]), want, "{version}.x, message {id}");
+        let at = want.iter().position(|row| *row == id).unwrap();
+        assert_eq!(
+            (&answer["before"], &answer["after"]),
+            (&json!(at), &json!(want.len() - at - 1))
+        );
+    }
 }
 
 #[tokio::test]

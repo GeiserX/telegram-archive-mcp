@@ -19,3 +19,4 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
           repository: drumsergio/telegram-archive-mcp
+          short-description: "MCP server for Archive-TG: search and read your Telegram archive"

@@ -18,7 +18,7 @@ hide:
 
 ---
 
-**archive-tg-mcp** lets Claude, Cursor or any other MCP client read the Telegram history you keep with [Archive-TG](https://github.com/GeiserX/Telegram-Archive). Without it, the archive is a web viewer you search by hand, one chat at a time. With it, you ask the assistant "what was the address someone posted in the climbing group last spring?" and it finds the chat, searches it, reads the messages of the right day and answers from them. It signs in to your viewer the way a browser does, only reads, and runs as one Rust binary with no database of its own. Start with [Getting started](getting-started.md), then [Usage](usage.md) for what the assistant can read.
+**archive-tg-mcp** lets Claude, Cursor or any other MCP client read the Telegram history you keep with [Archive-TG](https://github.com/GeiserX/Archive-TG). Without it, the archive is a web viewer you search by hand, one chat at a time. With it, you ask the assistant "what was the address someone posted in the climbing group last spring?" and it finds the chat, searches it, reads the messages of the right day and answers from them. It signs in to your viewer the way a browser does, only reads, and runs as one Rust binary with no database of its own. Start with [Getting started](getting-started.md), then [Usage](usage.md) for what the assistant can read.
 
 <div class="grid cards" markdown>
 

@@ -272,6 +272,26 @@ async fn a_message_without_a_file_is_an_error() {
     }
 }
 
+#[tokio::test]
+async fn a_file_that_is_gone_does_not_blame_the_ids() {
+    let viewer = viewer().await;
+    // The file's own route answers 404.
+    on_get(
+        &viewer,
+        "/api/chats/c1/messages",
+        message(photo(json!({"downloaded": true}))),
+    )
+    .await;
+    let mcp = Mcp::new(&viewer.uri()).await;
+    let text = mcp
+        .fails("get_media", json!({"chat_id": "c1", "message_id": 10}))
+        .await;
+    assert_eq!(
+        text,
+        "message 10 has a photo whose file is missing from the archive"
+    );
+}
+
 fn crc32(data: &[u8]) -> u32 {
     !data.iter().fold(!0, |crc, byte| {
         (0..8).fold(crc ^ u32::from(*byte), |crc, _| {

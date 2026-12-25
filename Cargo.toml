@@ -36,7 +36,7 @@ serde_json = { version = "1", features = ["preserve_order"] }
 socket2 = "0.6"
 subtle = "2"
 tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
-tokio-util = "0.7"
+tokio-util = { version = "0.7", features = ["io"] }
 
 [dev-dependencies]
 jsonschema = { version = "0.67", default-features = false }

@@ -6,7 +6,7 @@ use serde_json::{Value, json};
 
 use super::{
     Args, Outcome, chat_id,
-    context::{message_and_older, message_id},
+    context::{find_message, message_id},
     scale::{self, Picture},
     structured, tool as define,
 };
@@ -70,8 +70,7 @@ pub fn tool() -> Tool {
 
 pub async fn run(client: &Client, args: &Args) -> Outcome {
     let id = args.integer("message_id").unwrap_or_default();
-    let found = message_and_older(client, args, id, 0).await?;
-    let message = &found[0];
+    let message = find_message(client, args, id).await?;
     let media = &message["media"];
     if media.is_null() {
         return Err(format!("message {id} has no media"));
@@ -107,7 +106,7 @@ pub async fn run(client: &Client, args: &Args) -> Outcome {
     let mut info = json!({
         "message_id": id,
         "date": message["date"],
-        "sender": sender(message),
+        "sender": sender(&message),
         "text": message["text"],
         "reply_to_msg_id": message["reply_to_msg_id"],
         "media_key": key,
@@ -169,6 +168,14 @@ async fn picture(
     );
     let data = match client.download(&path, MAX_DOWNLOAD).await {
         Err(Error::TooLarge(_)) => return too_big(),
+        // The message was found, so its ids are right.
+        Err(Error::Status(404)) => {
+            return Err(Error::Other(format!(
+                "message {} has a {} whose file is missing from the archive",
+                info["message_id"],
+                text(&media["type"])
+            )));
+        }
         data => data?,
     };
     info["size_bytes"] = data.len().into();

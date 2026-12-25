@@ -2,6 +2,23 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/). Older releases are on the [releases page](https://github.com/GeiserX/archive-tg-mcp/releases).
 
+## [Unreleased]
+
+### Fixed
+
+- `get_message_context` returns the right neighbours when message ids are out of order with their dates, as in an imported chat. On an Archive-TG 9.x viewer the newer side still goes by id, and it leaves out messages that are older than the one asked for.
+- `telegram-archive://health` refuses an answer that does not come from an Archive-TG viewer, and says to check `TELEGRAM_ARCHIVE_URL`.
+- `get_media` says that the file is missing from the archive when the viewer no longer has it, instead of blaming the ids.
+- The log of a failed connection shows the viewer's address and the cause in plain words. It never shows a password or a search text.
+- On stdio, a message that is not valid JSON is logged. It still gets no answer, because it has no id to answer.
+- The warning about plain `http` no longer appears for `host.docker.internal`, for names that end in `.internal`, `.local`, `.lan` or `.ts.net`, or for `100.64.0.0/10`.
+
+### Documentation
+
+- How to reach the viewer from a container on a Linux host, and how to install a release binary.
+- An anonymous viewer needs no user, password or token.
+- `list_changes` gives a message's current text as `new_text`, and `list_media` lists only downloaded files.
+
 ## [0.5.0] - 2026-12-25
 
 The project is now called **archive-tg-mcp**, like Archive-TG itself, and the server is written in Rust. Your configuration keeps working: the environment variables, the tool names, the Docker image name and the `telegram-archive-mcp` command are the same.

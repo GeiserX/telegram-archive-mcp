@@ -28,11 +28,11 @@ Most tools take a `chat_id`. Call `list_chats` first: the `ref` of each chat is 
 | `get_message_context` | Returns one message with the messages around it, oldest first | `chat_id`, `message_id`, `before` and `after` (0 to 50 each, default 5) |
 | `get_messages_by_date` | Returns every message of one calendar day, oldest first | `chat_id`, `date` (`YYYY-MM-DD`), `timezone` (IANA name, default UTC), `limit` (1 to 5000, default 1000), `topic_id`, `hide_service`, `hide_pending_media` |
 | `get_pinned_messages` | Returns a chat's pinned messages | `chat_id` |
-| `list_changes` | Lists deleted messages, edits with their old and new text, and new transcripts, newest first | `since`, `before`, `cursor` (from `next_cursor`), `chat_id` (omit for every chat), `reactions` (true adds the ones taken back), `limit` (1 to 200, default 50) |
+| `list_changes` | Lists deleted messages, edits with the text before and the message's current text, and new transcripts, newest first | `since`, `before`, `cursor` (from `next_cursor`), `chat_id` (omit for every chat), `reactions` (true adds the ones taken back), `limit` (1 to 200, default 50) |
 | `get_message_versions` | Returns the earlier versions of an edited message, newest first | `chat_id`, `message_id`, `limit` (1 to 500, default 100) |
 | `get_topics` | Lists the forum topics of a chat, with the ids `topic_id` takes | `chat_id` |
 | `get_chat_stats` | Returns message and media counts, size and first and last message dates for one chat | `chat_id` |
-| `list_media` | Lists a chat's photos and files, newest first | `chat_id`, `types` (such as `photo,video`), `before_key` or `after_key` (an item's `id`), `limit` (1 to 200, default 50) |
+| `list_media` | Lists the photos and files of a chat that the archive has downloaded, newest first | `chat_id`, `types` (such as `photo,video`), `before_key` or `after_key` (an item's `id`), `limit` (1 to 200, default 50) |
 | `get_media` | Returns the photo or file attached to one message: an image to look at, or the file's name, type and size | `chat_id`, `message_id` |
 | `refresh_stats` | Makes the viewer recalculate the archive's statistics. Needs the viewer's master login; hidden with `READ_ONLY=1` | none |
 
@@ -70,6 +70,8 @@ Dates are ISO 8601. Archive-TG 10 ends them in `Z`, and 9.x leaves the zone out.
 ### Deleted and edited messages
 
 `list_changes` lists what changed in the archive, newest first, in one chat or in all of them. Pass `since` to ask "what was deleted since yesterday?". While `next_cursor` is not null, pass it as `cursor` with the other arguments unchanged. Each change is listed exactly once.
+
+For an edit, `old_text` is the text before that edit, and `new_text` is the message's current text. When a message was edited more than once, `get_message_versions` shows the steps between.
 
 ### Looking at a photo
 

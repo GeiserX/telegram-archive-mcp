@@ -306,9 +306,35 @@ async fn health_needs_no_login_and_shows_a_degraded_viewer() {
     let client = Client::new(&viewer.uri(), password());
     let body = client.health().await.unwrap();
     assert!(String::from_utf8(body).unwrap().contains("degraded"));
-    assert_eq!(client.health().await.err(), Some(Error::Status(503)));
+    let error = client.health().await.err().unwrap().to_string();
+    assert!(error.contains("(503)"), "{error}");
     let requests = viewer.received_requests().await.unwrap();
     assert_eq!(requests_to(&requests, "/api/login"), 0);
+}
+
+#[tokio::test]
+async fn health_refuses_a_server_that_is_not_a_viewer() {
+    for (status, body) in [
+        (200, "<html>Welcome to nginx</html>"),
+        (200, "{\"hello\": 1}"),
+        (200, "[]"),
+        (404, "not here"),
+        (502, "bad gateway"),
+    ] {
+        let viewer = MockServer::start().await;
+        Mock::given(path("/api/health"))
+            .respond_with(ResponseTemplate::new(status).set_body_string(body))
+            .mount(&viewer)
+            .await;
+        let error = Client::new(&viewer.uri(), password()).health().await;
+        let error = error.expect_err(body).to_string();
+        assert!(error.contains("check TELEGRAM_ARCHIVE_URL"), "{error}");
+        assert!(error.contains(&status.to_string()), "{error}");
+        assert!(
+            !error.contains("chat_id") && !error.contains(body),
+            "{error}"
+        );
+    }
 }
 
 #[tokio::test]

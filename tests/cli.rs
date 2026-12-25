@@ -202,6 +202,35 @@ async fn stdio_speaks_the_legacy_handshake() {
     peer.end();
 }
 
+#[test]
+fn stdio_logs_a_line_that_is_not_json_and_carries_on() {
+    let mut child = command(&[("TRANSPORT", "stdio")])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let mut stdin = child.stdin.take().unwrap();
+    let hello = json!({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "t", "version": "0"}}});
+    // An empty line is no message, so it is not logged.
+    write!(
+        stdin,
+        "{hello}\n\r\n{{\"id\":2,\"secret\":\"hunter2\",}}\n{{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"ping\"}}\n"
+    )
+    .unwrap();
+    let mut replies = BufReader::new(child.stdout.take().unwrap()).lines();
+    for id in [1, 3] {
+        let reply: Value = serde_json::from_str(&replies.next().unwrap().unwrap()).unwrap();
+        assert_eq!(reply["id"], id, "{reply}");
+    }
+    drop(stdin);
+    let output = child.wait_with_output().unwrap();
+    let log = String::from_utf8(output.stderr).unwrap();
+    assert!(output.status.success(), "{log}");
+    assert_eq!(log.matches("not valid JSON").count(), 1, "{log}");
+    assert!(!log.contains("hunter2"), "{log}");
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn stdio_speaks_2026_07_28() {
     let viewer = viewer().await;
