@@ -96,12 +96,17 @@ jobs:
           .github/scripts/release-notes.sh "${GITHUB_REF_NAME#v}" > notes.md
           flags=()
           case "$GITHUB_REF_NAME" in *-*) flags+=(--prerelease) ;; esac
-          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" \
-            --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md "${flags[@]}"
+          # Two steps, so a rerun after a failed upload can finish the job.
+          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 ||
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft \
+              --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md "${flags[@]}"
+          gh release upload "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --clobber
+          gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false
 
   npm-publish:
     # The first npm release is manual. Enable automation after the old package is deprecated.
-    if: vars.MCP_REGISTRY_READY == 'true'
+    # A pre-release goes to GitHub and Docker Hub only.
+    if: vars.MCP_REGISTRY_READY == 'true' && !contains(github.ref_name, '-')
     needs: publish
     runs-on: ubuntu-latest
     # npm trusted publishing: GitHub's OIDC token proves who publishes, so no NPM_TOKEN to expire.
