@@ -18,6 +18,8 @@ A value in `.env` is read as it is written, up to the end of the line. Put it in
 
 ## Which login to use
 
+If the viewer is anonymous (it has no login), leave `TELEGRAM_ARCHIVE_USER`, `TELEGRAM_ARCHIVE_PASS` and `TELEGRAM_ARCHIVE_TOKEN` empty. The rest of this section is for a viewer with a login.
+
 Create a viewer login for this server in Archive-TG, instead of using the master login. You then choose which chats an assistant can read, and you can remove the login without changing your own. A share token does the same without a username.
 
 Two features need the master login: the `refresh_stats` tool and the `telegram-archive://status` resource.

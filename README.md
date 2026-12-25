@@ -12,7 +12,7 @@
   <a href="https://codecov.io/gh/GeiserX/archive-tg-mcp"><img src="https://codecov.io/gh/GeiserX/archive-tg-mcp/graph/badge.svg" alt="codecov"/></a>
 </p>
 
-<p align="center"><strong>An MCP server for any <a href="https://github.com/GeiserX/Telegram-Archive">Archive-TG</a> instance. LLMs use it to search messages, browse chats and read archived Telegram history.</strong></p>
+<p align="center"><strong>An MCP server for any <a href="https://github.com/GeiserX/Archive-TG">Archive-TG</a> instance. LLMs use it to search messages, browse chats and read archived Telegram history.</strong></p>
 
 The npm package is now `archive-tg-mcp` (formerly telegram-archive-mcp). Install it with `npm install -g archive-tg-mcp`. If you have the old package installed globally, run `npm uninstall -g telegram-archive-mcp` first. Both `archive-tg-mcp` and `telegram-archive-mcp` run the same server. If your client uses `npx`, change the package argument to `archive-tg-mcp`.
 
@@ -31,7 +31,7 @@ The npm package is now `archive-tg-mcp` (formerly telegram-archive-mcp). Install
 
 ## Install
 
-Every client below runs the server over stdio. Set the URL, user and password of your Archive-TG viewer.
+Every client below runs the server over stdio. Set the URL, user and password of your Archive-TG viewer. If the viewer is anonymous (it has no login), leave out the user and password.
 
 **Claude Code**
 
@@ -96,9 +96,9 @@ env = { TELEGRAM_ARCHIVE_URL = "http://localhost:8000", TELEGRAM_ARCHIVE_USER = 
 docker run -i --rm -e TELEGRAM_ARCHIVE_URL -e TELEGRAM_ARCHIVE_USER -e TELEGRAM_ARCHIVE_PASS drumsergio/telegram-archive-mcp:vX.Y.Z
 ```
 
-Inside the container `localhost` is the container itself. For a viewer on the same machine, set `TELEGRAM_ARCHIVE_URL` to `http://host.docker.internal:8000` (Docker Desktop) or to the host's address.
+Inside the container `localhost` is the container itself. For a viewer on the same machine, set `TELEGRAM_ARCHIVE_URL` to `http://host.docker.internal:8000` on Docker Desktop. On a Linux host, add `--network host` and use `http://127.0.0.1:8000`, or join the viewer's network with `--network <project>_telegram-network` and use `http://telegram-viewer:8000` ([details](https://geiserx.github.io/archive-tg-mcp/getting-started/#reach-the-viewer-from-the-container)).
 
-The npm package downloads the release binary on first start and checks it against the checksums published with the package, so it also works with npm 12, which skips install scripts. A long-running HTTP server (Docker Compose) and local builds are in [Getting started](https://geiserx.github.io/archive-tg-mcp/getting-started/).
+The npm package downloads the release binary on first start and checks it against the checksums published with the package, so it also works with npm 12, which skips install scripts. A long-running HTTP server (Docker Compose), the release binaries and local builds are in [Getting started](https://geiserx.github.io/archive-tg-mcp/getting-started/).
 
 ## Tools
 
@@ -128,7 +128,7 @@ Every tool returns structured content with an output schema, alongside the same 
 
 The full documentation is at [geiserx.github.io/archive-tg-mcp](https://geiserx.github.io/archive-tg-mcp/).
 
-- [Getting started](https://geiserx.github.io/archive-tg-mcp/getting-started/): npm, Docker Compose, local build
+- [Getting started](https://geiserx.github.io/archive-tg-mcp/getting-started/): Docker, Docker Compose, npm, release binary, local build
 - [Configuration](https://geiserx.github.io/archive-tg-mcp/configuration/): environment variables and client configuration
 - [Usage](https://geiserx.github.io/archive-tg-mcp/usage/): the 5 resources and 17 tools, paging, reading one day at a time
 - [Development](https://geiserx.github.io/archive-tg-mcp/development/): testing, contributing, credits

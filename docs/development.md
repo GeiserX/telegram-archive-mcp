@@ -41,6 +41,6 @@ Archive-TG MCP follows the [Contributor Covenant](http://contributor-covenant.or
 
 ## Credits
 
-[Archive-TG](https://github.com/GeiserX/Telegram-Archive) -- Telegram message archival and search
+[Archive-TG](https://github.com/GeiserX/Archive-TG) -- Telegram message archival and search
 
 [rmcp](https://github.com/modelcontextprotocol/rust-sdk) -- the official Rust SDK for MCP

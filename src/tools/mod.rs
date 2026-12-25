@@ -192,7 +192,7 @@ pub fn all(read_only: bool) -> Vec<Tool> {
         tool(
             "list_changes",
             "List deletions and edits",
-            "List what changed in the archive, newest first: messages deleted in Telegram that the archive kept, edits with their old and new text, and new transcripts. It does not list new messages. The answer is {changes, next_cursor}; pass next_cursor as cursor, with the other arguments unchanged, until it is null.",
+            "List what changed in the archive, newest first: messages deleted in Telegram that the archive kept, edits, and new transcripts. An edit's old_text is the text before it, and new_text is the message's current text; for the steps between several edits, use get_message_versions. It does not list new messages. The answer is {changes, next_cursor}; pass next_cursor as cursor, with the other arguments unchanged, until it is null.",
             vec![
                 Param::string("since", "Only changes at or after this ISO 8601 date-time, UTC when it names no zone (e.g. 2026-06-10T00:00:00Z)."),
                 Param::string("before", "Only changes before this ISO 8601 date-time."),
@@ -202,7 +202,7 @@ pub fn all(read_only: bool) -> Vec<Tool> {
                 Param::integer("limit", 1, Some(200), "Maximum changes to return, 1 to 200 (default 50).").with("default", 50),
             ],
             object(json!({
-                "changes": rows("One row per change: kind (deleted, edited, transcript or reaction), date, chat {ref, title, type}, message_id, sender_name, and text, or old_text and new_text for an edit."),
+                "changes": rows("One row per change: kind (deleted, edited, transcript or reaction), date, chat {ref, title, type}, message_id, sender_name, and text, or old_text (before this edit) and new_text (the message's current text) for an edit."),
                 "next_cursor": {"type": ["string", "null"], "description": "Pass it as cursor for the next older page; null at the end."},
             })),
         ),
@@ -223,7 +223,7 @@ pub fn all(read_only: bool) -> Vec<Tool> {
         tool(
             "list_media",
             "List a chat's files",
-            "List the photos and files of one chat, newest first, without reading its messages. Pass an item's message_id to get_media to look at a photo. The answer is {items, has_more}; for the next older page pass the last item's id as before_key.",
+            "List the photos and files of one chat, newest first, without reading its messages. It lists only files the archive has downloaded. Pass an item's message_id to get_media to look at a photo. The answer is {items, has_more}; for the next older page pass the last item's id as before_key.",
             vec![
                 chat_id(),
                 Param::string("types", "Keep only these kinds, separated by commas: photo, video, document, audio, voice, video_note, animation, sticker (e.g. \"photo,video\"). Omit for all."),

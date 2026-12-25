@@ -2,6 +2,7 @@
 //! cookie in memory and signs in again when the viewer answers 401.
 
 use std::{
+    error::Error as _,
     fmt,
     net::IpAddr,
     time::{Duration, Instant},
@@ -170,7 +171,8 @@ impl Client {
     }
 
     /// The viewer's health. The route needs no login, so a wrong password or a
-    /// database that is down does not hide the answer.
+    /// database that is down does not hide the answer. Any other server's page
+    /// is refused: it means that TELEGRAM_ARCHIVE_URL is wrong.
     pub async fn health(&self) -> Result<Vec<u8>, Error> {
         let url = self.url("/api/health")?;
         let response = self
@@ -178,9 +180,12 @@ impl Client {
             .await?;
         let status = response.status();
         if status.is_success() {
-            return read_body(response, MAX_RESPONSE_BODY).await;
-        }
-        if status == StatusCode::SERVICE_UNAVAILABLE {
+            let body = read_body(response, MAX_RESPONSE_BODY).await?;
+            if serde_json::from_slice::<Value>(&body).is_ok_and(|value| value["status"].is_string())
+            {
+                return Ok(body);
+            }
+        } else if status == StatusCode::SERVICE_UNAVAILABLE {
             // The viewer's own "degraded" answer, rebuilt from its two known
             // fields: a proxy's 503 page must not get through.
             let body = read_body(response, MAX_RESPONSE_BODY).await?;
@@ -191,7 +196,10 @@ impl Client {
                 return Ok(answer.to_string().into_bytes());
             }
         }
-        Err(Error::Status(status.as_u16()))
+        Err(Error::Other(format!(
+            "health check: the answer ({}) is not from an Archive-TG viewer; check TELEGRAM_ARCHIVE_URL and that the viewer is running",
+            status.as_u16()
+        )))
     }
 
     fn url(&self, path: &str) -> Result<Url, Error> {
@@ -227,7 +235,10 @@ impl Client {
                     .header(CONTENT_TYPE, "application/json")
                     .body(body.clone());
             }
-            let response = request.send().await.map_err(|error| transport(op, error))?;
+            let response = request
+                .send()
+                .await
+                .map_err(|error| transport(op, &url, error))?;
             let status = response.status();
             let next = match status.as_u16() {
                 301 | 302 | 303 | 307 | 308 => response
@@ -362,11 +373,12 @@ fn is_loopback_url(raw: &str) -> bool {
 }
 
 async fn read_body(mut response: Response, limit: usize) -> Result<Vec<u8>, Error> {
+    let url = response.url().clone();
     let mut body = Vec::new();
     while let Some(chunk) = response
         .chunk()
         .await
-        .map_err(|error| transport("reading the answer", error))?
+        .map_err(|error| transport("reading the answer", &url, error))?
     {
         if body.len() + chunk.len() > limit {
             return Err(Error::TooLarge(limit));
@@ -376,11 +388,10 @@ async fn read_body(mut response: Response, limit: usize) -> Result<Vec<u8>, Erro
     Ok(body)
 }
 
-/// Turns a failed round trip into a sentence for the model. The details go to
-/// the server's log only.
-fn transport(op: &str, error: reqwest::Error) -> Error {
-    let error = error.without_url();
-    eprintln!("telegram-archive {op} failed: {error:?}");
+/// Turns a failed round trip into a sentence for the model. The address and the
+/// cause go to the server's log only.
+fn transport(op: &str, url: &Url, error: reqwest::Error) -> Error {
+    eprintln!("telegram-archive {}", failure(op, url, &error));
     let reason = if error.is_timeout() {
         "the archive viewer did not answer in time"
     } else {
@@ -389,9 +400,50 @@ fn transport(op: &str, error: reqwest::Error) -> Error {
     Error::Other(format!("{op}: {reason}"))
 }
 
+/// The log line of a failed round trip. The address is only the scheme, host
+/// and port: the rest of a URL can hold a password or a search text.
+fn failure(op: &str, url: &Url, error: &reqwest::Error) -> String {
+    let address = url.origin().ascii_serialization();
+    let mut cause = error.source();
+    while let Some(next) = cause.and_then(|cause| cause.source()) {
+        cause = Some(next);
+    }
+    match cause {
+        Some(cause) => format!("{op} to {address} failed: {cause}"),
+        None => format!("{op} to {address} failed"),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn a_failure_logs_the_address_and_the_cause_but_no_secret() {
+        let port = std::net::TcpListener::bind("127.0.0.1:0")
+            .and_then(|listener| listener.local_addr())
+            .unwrap()
+            .port();
+        let url: Url = format!("http://sergeant:hunter2@127.0.0.1:{port}/api/search?q=private")
+            .parse()
+            .unwrap();
+        let error = reqwest::Client::builder()
+            .no_proxy()
+            .build()
+            .unwrap()
+            .get(url.clone())
+            .send()
+            .await
+            .unwrap_err();
+        let line = failure("GET request", &url, &error);
+        let start = format!("GET request to http://127.0.0.1:{port} failed: ");
+        let cause = line.strip_prefix(&start).expect(&line);
+        assert!(cause.contains("refused"), "{line}");
+        assert!(!cause.contains(['{', '"']), "{line}");
+        for secret in ["sergeant", "hunter2", "private"] {
+            assert!(!line.contains(secret), "{line}");
+        }
+    }
 
     #[test]
     fn segments_cannot_change_the_route() {
