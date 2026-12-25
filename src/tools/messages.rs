@@ -93,6 +93,12 @@ pub async fn search_tag(client: &Client, args: &Args) -> Outcome {
 pub async fn get_messages(client: &Client, args: &Args) -> Outcome {
     // 0 is no message's id: it means "no cursor", as it always has.
     let id = |name| args.integer(name).filter(|id| *id > 0);
+    let given =
+        |date, name| args.text(date).is_some_and(|date| !date.is_empty()) || id(name).is_some();
+    // The viewer would follow one and drop the other without a word.
+    if given("before_date", "before_id") && given("after_date", "after_id") {
+        return Err("pass a before_ cursor or an after_ cursor, not both".into());
+    }
     let cursor = Query::default()
         .add("before_date", instant(args, "before_date")?)
         .add("before_id", id("before_id"))

@@ -20,7 +20,6 @@ path = "src/main.rs"
 [dependencies]
 base64 = "0.23"
 bytes = "1"
-dotenvy = "0.15"
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
 http = "1"
 http-body-util = "0.1"
@@ -30,10 +29,11 @@ image = { version = "0.25", default-features = false, features = ["gif", "jpeg",
 # The bundled timezone database: the container image has no zoneinfo.
 jiff = { version = "1", default-features = false, features = ["std", "tzdb-bundle-always"] }
 percent-encoding = "2"
-reqwest = { version = "0.13", default-features = false, features = ["rustls"] }
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "socks"] }
 rmcp = { version = "3.17", default-features = false, features = ["server", "transport-io", "transport-streamable-http-server"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
+socket2 = "0.6"
 subtle = "2"
 tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
 tokio-util = "0.7"

@@ -40,7 +40,7 @@ async fn full_viewer() -> MockServer {
         ),
         (
             "/api/tags/%23holiday",
-            json!({"tag": "#holiday", "results": [{"id": 1, "chat": chat}], "has_more": false, "truncated": false}),
+            json!({"tag": "#holiday", "results": [{"id": 1, "chat_ref": "c1"}], "has_more": false, "truncated": false}),
         ),
         (MESSAGES, json!([message(10, "2026-06-10T10:00:00Z")])),
         (
@@ -284,6 +284,11 @@ async fn a_bad_call_never_reaches_the_viewer() {
             json!({"query": " "}),
             "query must not be empty",
         ),
+        (
+            "get_messages",
+            json!({"chat_id": "c1", "before_date": "2026-06-10", "after_id": 5}),
+            "not both",
+        ),
         ("search_tag", json!({"tag": "holiday"}), "must start with #"),
         ("search_tag", json!({"tag": "#"}), "at least 2 characters"),
         ("search_tag", json!({"tag": ""}), "must not be empty"),
@@ -416,7 +421,7 @@ async fn says_when_messages_were_left_out() {
         result["content"][1]["text"]
             .as_str()
             .unwrap()
-            .contains("left out")
+            .contains("leaves them out")
     );
 
     let day = json!({"chat_id": "c1", "date": "2026-06-10", "hide_pending_media": true});

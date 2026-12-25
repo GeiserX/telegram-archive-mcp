@@ -8,12 +8,14 @@ The project is now called **archive-tg-mcp**, like Archive-TG itself, and the se
 
 ### Changed
 
-- The npm package is `archive-tg-mcp`. In a client that uses `npx`, change the package argument to it. The old package forwards to the new one.
+- The npm package is `archive-tg-mcp`. In a client that uses `npx`, change the package argument to it. The old package forwards to the new one. If the old package is installed globally, run `npm uninstall -g telegram-archive-mcp` before you install the new one, because both contain the `telegram-archive-mcp` command.
 - The server is rewritten in Rust on the official MCP SDK. The Docker image is about 10 MB and holds only the binary and the CA certificates, so it has no shell.
 - `GET /mcp` answers 405 to every client. Legacy clients used to get an event stream that stayed empty.
 - Idle HTTP connections close after 30 seconds instead of 120.
 - `telegram-archive://health` needs no login, and shows a viewer whose database is down as `degraded` instead of failing.
 - `get_messages_by_date` no longer skips imported messages whose ids are out of order with their dates.
+- Values in a `.env` file are read as they are written, so `$NAME` in a password is no longer replaced. A line that is not `NAME=value` stops the server.
+- `get_messages` refuses a `before_` cursor together with an `after_` cursor. The viewer used to follow one and ignore the other.
 - The new logo and colours match Archive-TG.
 
 ### Added

@@ -123,17 +123,30 @@ impl Client {
     pub fn new(base: &str, credentials: Credentials) -> Self {
         // Redirects are followed by `send`, which keeps the cookie when the
         // viewer's own proxy moves http to https.
-        let mut builder = reqwest::Client::builder()
-            .timeout(TIMEOUT)
-            .redirect(Policy::none());
-        if is_loopback_url(base) {
-            // HTTP_PROXY names a proxy on another machine, whose localhost is
-            // not this one.
-            builder = builder.no_proxy();
-        }
+        let builder = || {
+            let builder = reqwest::Client::builder()
+                .timeout(TIMEOUT)
+                .redirect(Policy::none());
+            if is_loopback_url(base) {
+                // HTTP_PROXY names a proxy on another machine, whose localhost
+                // is not this one.
+                builder.no_proxy()
+            } else {
+                builder
+            }
+        };
+        let http = builder().build().unwrap_or_else(|_| {
+            // A slim Linux image can come without CA certificates. A viewer on
+            // http does not need them.
+            eprintln!("warning: this system has no CA certificates, so a viewer on https cannot be reached; install ca-certificates");
+            builder()
+                .tls_certs_only([])
+                .build()
+                .expect("the HTTP client settings are fixed")
+        });
         Self {
             base: base.trim_end_matches('/').to_owned(),
-            http: builder.build().expect("the HTTP client settings are fixed"),
+            http,
             credentials,
             session: Mutex::new(None),
         }

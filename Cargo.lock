@@ -52,7 +52,6 @@ version = "0.5.0"
 dependencies = [
  "base64 0.23.1",
  "bytes",
- "dotenvy",
  "futures-util",
  "http",
  "http-body-util",
@@ -66,6 +65,7 @@ dependencies = [
  "rmcp",
  "serde",
  "serde_json",
+ "socket2",
  "subtle",
  "tempfile",
  "tokio",
@@ -315,12 +315,6 @@ dependencies = [
  "quote",
  "syn 3.0.10",
 ]
-
-[[package]]
-name = "dotenvy"
-version = "0.15.7"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1aaf95b3e5c8f23aa320147307562d361db0ae0d51242340f558153b4eb2439b"
 
 [[package]]
 name = "dunce"

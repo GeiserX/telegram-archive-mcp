@@ -4,6 +4,7 @@ mod common;
 
 use std::{
     io::{BufRead, BufReader, Write},
+    net::{TcpListener, TcpStream},
     path::Path,
     process::{Child, ChildStdout, Command, Output, Stdio},
 };
@@ -84,10 +85,64 @@ fn stdio_ignores_a_dotenv_and_ends_with_its_input() {
     let dir = tempfile::tempdir().unwrap();
     std::fs::write(dir.path().join(".env"), "READ_ONLY=typo\n").unwrap();
     let run = |vars: &[(&str, &str)], dir: &Path| command(vars).current_dir(dir).output().unwrap();
-    // http reads it: the typo proves that.
+    // http reads it: the typo proves that, and a typo there stops the server.
     assert!(stderr(&run(&[], dir.path())).contains("READ_ONLY must be"));
     let output = run(&[("TRANSPORT", "stdio")], dir.path());
     assert!(output.status.success(), "{}", stderr(&output));
+}
+
+#[test]
+fn a_bad_dotenv_stops_the_server_and_shows_no_secret() {
+    let dir = tempfile::tempdir().unwrap();
+    let text = "TELEGRAM_ARCHIVE_PASS=my pass phrase\nhunter2\nMCP_AUTH_TOKEN=t0ken\n";
+    std::fs::write(dir.path().join(".env"), text).unwrap();
+    let output = command(&[]).current_dir(dir.path()).output().unwrap();
+    let stderr = stderr(&output);
+    assert!(!output.status.success());
+    assert!(stderr.contains("line 2 is not NAME=value"), "{stderr}");
+    for secret in ["phrase", "hunter2", "t0ken"] {
+        assert!(!stderr.contains(secret), "{stderr}");
+    }
+}
+
+#[test]
+fn every_way_to_name_an_address_takes_ipv4_clients() {
+    for host in ["", "localhost", "127.0.0.1", "0.0.0.0"] {
+        let port = TcpListener::bind("127.0.0.1:0")
+            .and_then(|listener| listener.local_addr())
+            .unwrap()
+            .port();
+        let addr = format!("{host}:{port}");
+        let mut child = command(&[("LISTEN_ADDR", &addr), ("MCP_AUTH_TOKEN", "t")])
+            .current_dir(std::env::temp_dir())
+            .stderr(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let mut lines = BufReader::new(child.stderr.take().unwrap()).lines();
+        let ready = lines.any(|line| line.unwrap().contains("bridge listening"));
+        let connected = TcpStream::connect(("127.0.0.1", port));
+        child.kill().unwrap();
+        child.wait().unwrap();
+        assert!(ready, "{addr}");
+        connected.expect(&addr);
+    }
+}
+
+/// A slim image has none, and a viewer on http does not need them.
+#[cfg(target_os = "linux")]
+#[test]
+fn starts_without_ca_certificates() {
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("none.pem");
+    std::fs::write(&file, "").unwrap();
+    let output = command(&[("TRANSPORT", "stdio")])
+        .env("SSL_CERT_FILE", &file)
+        .env("SSL_CERT_DIR", dir.path())
+        .output()
+        .unwrap();
+    let stderr = stderr(&output);
+    assert!(output.status.success(), "{stderr}");
+    assert!(stderr.contains("no CA certificates"), "{stderr}");
 }
 
 struct Peer {
