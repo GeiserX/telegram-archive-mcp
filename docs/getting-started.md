@@ -47,6 +47,8 @@ npm install -g archive-tg-mcp
 archive-tg-mcp
 ```
 
+If the old `telegram-archive-mcp` package is installed globally, run `npm uninstall -g telegram-archive-mcp` first. Both packages contain the `telegram-archive-mcp` command, and npm refuses to replace it.
+
 This downloads the pre-built binary from GitHub Releases for your platform, checks its SHA-256 against the `checksums.txt` published inside the npm package, and runs it with stdio transport. The download happens on install, or on first start when the package manager skipped install scripts (npm 12, pnpm, Bun do by default).
 
 ## Local build

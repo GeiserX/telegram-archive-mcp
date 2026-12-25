@@ -14,7 +14,7 @@
 
 <p align="center"><strong>An MCP server for any <a href="https://github.com/GeiserX/Telegram-Archive">Archive-TG</a> instance. LLMs use it to search messages, browse chats and read archived Telegram history.</strong></p>
 
-The npm package is now `archive-tg-mcp` (formerly telegram-archive-mcp). Install it with `npm install -g archive-tg-mcp`. Both `archive-tg-mcp` and `telegram-archive-mcp` run the same server. If your client uses `npx`, change the package argument to `archive-tg-mcp`.
+The npm package is now `archive-tg-mcp` (formerly telegram-archive-mcp). Install it with `npm install -g archive-tg-mcp`. If you have the old package installed globally, run `npm uninstall -g telegram-archive-mcp` first. Both `archive-tg-mcp` and `telegram-archive-mcp` run the same server. If your client uses `npx`, change the package argument to `archive-tg-mcp`.
 
 ## Features
 
@@ -95,6 +95,8 @@ env = { TELEGRAM_ARCHIVE_URL = "http://localhost:8000", TELEGRAM_ARCHIVE_USER = 
 ```sh
 docker run -i --rm -e TELEGRAM_ARCHIVE_URL -e TELEGRAM_ARCHIVE_USER -e TELEGRAM_ARCHIVE_PASS drumsergio/telegram-archive-mcp:vX.Y.Z
 ```
+
+Inside the container `localhost` is the container itself. For a viewer on the same machine, set `TELEGRAM_ARCHIVE_URL` to `http://host.docker.internal:8000` (Docker Desktop) or to the host's address.
 
 The npm package downloads the release binary on first start and checks it against the checksums published with the package, so it also works with npm 12, which skips install scripts. A long-running HTTP server (Docker Compose) and local builds are in [Getting started](https://geiserx.github.io/archive-tg-mcp/getting-started/).
 

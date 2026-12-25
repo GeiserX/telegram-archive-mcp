@@ -47,7 +47,9 @@ Errors from the viewer come back as one fixed sentence per HTTP status (for exam
 - `deleted_only` keeps the messages deleted in Telegram that the archive kept.
 - `edited_only` keeps the edited messages. `get_message_versions` shows the text each one had before.
 - `hide_service` leaves out service messages, such as "Ada joined the group".
-- `hide_pending_media` leaves out messages whose photo or file the archive has not downloaded yet. When it left some out, the answer carries `pending_media_hidden: true`.
+- `hide_pending_media` leaves out messages whose photo or file the archive has not downloaded yet. When the chat has such messages, the answer carries `pending_media_hidden: true`, because some may be missing from it.
+
+`hide_service` and `hide_pending_media` need Archive-TG 9.15 or newer. Older viewers ignore them.
 
 ### Forum topics
 

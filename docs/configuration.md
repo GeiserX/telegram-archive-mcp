@@ -2,7 +2,7 @@
 
 | Variable                | Default                    | Description                                      |
 |-------------------------|----------------------------|--------------------------------------------------|
-| `TELEGRAM_ARCHIVE_URL`  | `http://localhost:8000`    | Archive-TG viewer URL (without trailing /). The server warns at startup when it is plain `http` to a public host, because the password would cross the network in cleartext. |
+| `TELEGRAM_ARCHIVE_URL`  | `http://localhost:8000` (`http://telegram-viewer:8000` in Docker) | Archive-TG viewer URL (without trailing /). The server warns at startup when it is plain `http` to a public host, because the password would cross the network in cleartext. |
 | `TELEGRAM_ARCHIVE_USER` | _(empty)_                  | Login username for session auth via `/api/login` |
 | `TELEGRAM_ARCHIVE_PASS` | _(empty)_                  | Login password for session auth via `/api/login` |
 | `TELEGRAM_ARCHIVE_TOKEN` | _(empty)_                 | A share token from the viewer. When it is set, the server signs in with it and ignores the username and password. |
@@ -12,7 +12,9 @@
 | `MCP_AUTH_TOKEN`        | _(empty)_                  | Bearer token for HTTP. Required when `LISTEN_ADDR` is not loopback (`:8080` binds every interface, so it needs one too); clients send `Authorization: Bearer <token>`. |
 | `MCP_ALLOWED_ORIGINS`   | _(empty)_                  | Comma-separated browser origins (e.g. `https://inspector.example`) allowed to call `/mcp` cross-origin. They pass the Origin check, get CORS headers, and their preflight is answered without the token. Requests without an `Origin` header, which is every non-browser client, are not affected. |
 
-Put them in a `.env` file (from `.env.example`) or set them in the environment.
+Set them in the environment. Over HTTP, the server also reads a `.env` file in its working directory (start from `.env.example`), and the environment wins over the file. On stdio, the default in Docker and npm, it does not read `.env`: put the variables in your MCP client's configuration.
+
+A value in `.env` is read as it is written, up to the end of the line. Put it in single quotes when it contains ` #` or starts with a quote.
 
 ## Which login to use
 
