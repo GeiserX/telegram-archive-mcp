@@ -32,8 +32,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json isDraft -q .isDraft)" = false ]; then
-            echo "::error::$GITHUB_REF_NAME is published; use 'Re-run failed jobs' to finish it, or release a new version"
+          if draft=$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json isDraft -q .isDraft 2> error.txt); then
+            if [ "$draft" = false ]; then
+              echo "::error::$GITHUB_REF_NAME is published; use 'Re-run failed jobs' to finish it, or release a new version"
+              exit 1
+            fi
+          elif ! grep -qx "release not found" error.txt; then
+            # An outage is not proof that the release does not exist.
+            cat error.txt
             exit 1
           fi
 
@@ -109,10 +115,17 @@ jobs:
           .github/scripts/release-notes.sh "${GITHUB_REF_NAME#v}" > notes.md
           flags=()
           case "$GITHUB_REF_NAME" in *-*) flags+=(--prerelease) ;; esac
-          # Two steps, so a rerun after a failed upload can finish the job.
-          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 ||
+          # A draft first, so a rerun after a failed upload can finish the job.
+          # Files that are already public stay as they are.
+          draft=$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json isDraft -q .isDraft || echo missing)
+          if [ "$draft" = false ]; then
+            echo "$GITHUB_REF_NAME is already public"
+            exit 0
+          fi
+          if [ "$draft" = missing ]; then
             gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft \
               --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md "${flags[@]}"
+          fi
           gh release upload "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --clobber
           gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false
 
