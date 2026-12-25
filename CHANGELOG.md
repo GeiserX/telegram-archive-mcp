@@ -7,7 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 
 - `get_message_context` returns the right neighbours when message ids are out of order with their dates, as in an imported chat. On an Archive-TG 9.x viewer the newer side still goes by id, and it leaves out messages that are older than the one asked for.
-- `telegram-archive://health` refuses an answer that does not come from an Archive-TG viewer, and says to check `TELEGRAM_ARCHIVE_URL`.
+- `telegram-archive://health` refuses an answer that is not JSON with a `status` field, such as another server's web page, and says to check `TELEGRAM_ARCHIVE_URL`.
 - `get_media` says that the file is missing from the archive when the viewer no longer has it, instead of blaming the ids.
 - The log of a failed connection shows the viewer's address and the cause in plain words. It never shows a password or a search text.
 - On stdio, a message that is not valid JSON is logged. It still gets no answer, because it has no id to answer.

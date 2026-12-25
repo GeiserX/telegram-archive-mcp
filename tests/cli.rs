@@ -213,9 +213,12 @@ fn stdio_logs_a_line_that_is_not_json_and_carries_on() {
     let mut stdin = child.stdin.take().unwrap();
     let hello = json!({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "t", "version": "0"}}});
     // An empty line is no message, so it is not logged.
+    write!(stdin, "{hello}\n\r\n").unwrap();
+    // Text that is not UTF-8 is not JSON either.
+    stdin.write_all(b"{\"secret\":\"hunter2\xFF\"}\n").unwrap();
     write!(
         stdin,
-        "{hello}\n\r\n{{\"id\":2,\"secret\":\"hunter2\",}}\n{{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"ping\"}}\n"
+        "{{\"id\":2,\"secret\":\"hunter2\",}}\n{{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"ping\"}}\n"
     )
     .unwrap();
     let mut replies = BufReader::new(child.stdout.take().unwrap()).lines();
@@ -227,7 +230,7 @@ fn stdio_logs_a_line_that_is_not_json_and_carries_on() {
     let output = child.wait_with_output().unwrap();
     let log = String::from_utf8(output.stderr).unwrap();
     assert!(output.status.success(), "{log}");
-    assert_eq!(log.matches("not valid JSON").count(), 1, "{log}");
+    assert_eq!(log.matches("not valid JSON").count(), 2, "{log}");
     assert!(!log.contains("hunter2"), "{log}");
 }
 

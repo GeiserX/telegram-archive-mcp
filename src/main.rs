@@ -15,7 +15,7 @@ use archive_tg_mcp::{
     version,
 };
 use rmcp::{ServiceExt, service::ServerInitializeError, transport::stdio};
-use serde::de::IgnoredAny;
+use serde_json::Value;
 use socket2::{Domain, Socket, Type};
 use tokio::net::{TcpListener, lookup_host};
 use tokio_util::io::InspectReader;
@@ -155,7 +155,7 @@ fn log_bad_json(line: &mut Vec<u8>, bytes: &[u8]) {
         let text = whole.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(&whole);
         if whole.len() <= MAX_LINE
             && !text.trim_ascii().is_empty()
-            && let Err(error) = serde_json::from_slice::<IgnoredAny>(text)
+            && let Err(error) = serde_json::from_slice::<Value>(text)
         {
             eprintln!(
                 "ignored a message on stdin that is not valid JSON, so it gets no answer: {error}"

@@ -90,6 +90,12 @@ tar -xzf telegram-archive-mcp_X.Y.Z_darwin_arm64.tar.gz
 
 The first command must print `OK` next to the archive's name. The Windows archives are `.zip` files. There, compare the output of `Get-FileHash <file>` in PowerShell with the line in `checksums.txt`.
 
+The checksum shows that the download is complete. To check also that this repository's release workflow built the archive, use the [GitHub CLI](https://cli.github.com):
+
+```sh
+gh attestation verify telegram-archive-mcp_X.Y.Z_darwin_arm64.tar.gz --repo GeiserX/archive-tg-mcp
+```
+
 The binary starts an HTTP server by default, so a client that starts it needs `TRANSPORT=stdio`:
 
 ```json
