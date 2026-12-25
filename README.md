@@ -10,6 +10,7 @@
   <a href="https://github.com/GeiserX/archive-tg-mcp/blob/main/LICENSE"><img src="https://img.shields.io/github/license/GeiserX/archive-tg-mcp?style=flat-square" alt="License"/></a>
   <a href="https://hub.docker.com/r/drumsergio/telegram-archive-mcp"><img src="https://img.shields.io/docker/pulls/drumsergio/telegram-archive-mcp?style=flat-square&logo=docker" alt="Docker Pulls"/></a>
   <a href="https://codecov.io/gh/GeiserX/archive-tg-mcp"><img src="https://codecov.io/gh/GeiserX/archive-tg-mcp/graph/badge.svg" alt="codecov"/></a>
+  <a href="https://www.tensorblock.co/mcp/servers/github-geiserx-telegram-archive-mcp-4f576153"><img src="https://mcp-index.tensorblock.co/v1/servers/github-geiserx-telegram-archive-mcp-4f576153/badge.svg" alt="Indexed on TensorBlock MCP Index" /></a>
 </p>
 
 <p align="center"><strong>An MCP server for any <a href="https://github.com/GeiserX/Archive-TG">Archive-TG</a> instance. LLMs use it to search messages, browse chats and read archived Telegram history.</strong></p>
