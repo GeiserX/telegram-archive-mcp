@@ -12,6 +12,7 @@ use http::{
         ACCESS_CONTROL_ALLOW_ORIGIN, ACCESS_CONTROL_REQUEST_METHOD, AUTHORIZATION, CONTENT_LENGTH,
         CONTENT_TYPE, HOST, ORIGIN, VARY, WWW_AUTHENTICATE,
     },
+    request::Parts,
 };
 use http_body_util::{BodyExt, Full, LengthLimitError, Limited, combinators::BoxBody};
 use hyper::{body::Incoming, server::conn::http1, service::service_fn};
@@ -34,6 +35,7 @@ const MAX_HEADERS: usize = 64 << 10;
 /// left idle, so a client that trickles bytes cannot hold one.
 const HEADER_TIMEOUT: Duration = Duration::from_secs(30);
 const BODY_TIMEOUT: Duration = Duration::from_secs(60);
+const DRAIN_TIMEOUT: Duration = Duration::from_secs(2);
 const SHUTDOWN_TIMEOUT: Duration = Duration::from_secs(5);
 
 /// The headers a trusted browser origin may send.
@@ -128,7 +130,24 @@ impl Endpoint {
         }
         let origin = request.headers().get(ORIGIN).cloned();
         let trusted = origin.filter(|origin| self.trusts(origin));
-        let mut response = self.checked(request, local, trusted.is_some()).await;
+        let (parts, mut body) = request.into_parts();
+        let mut response = self
+            .checked(parts, &mut body, local, trusted.is_some())
+            .await;
+        // Closing a connection with unread data resets it, and the client can
+        // lose the reply that says why. So read what a refusal left, up to a
+        // limit.
+        let _ = timeout(DRAIN_TIMEOUT, async {
+            let mut left = MAX_BODY;
+            while let Some(Ok(frame)) = body.frame().await {
+                let size = frame.data_ref().map_or(0, Bytes::len);
+                match left.checked_sub(size) {
+                    Some(rest) => left = rest,
+                    None => break,
+                }
+            }
+        })
+        .await;
         if !self.origins.is_empty() {
             response
                 .headers_mut()
@@ -151,28 +170,27 @@ impl Endpoint {
 
     async fn checked(
         &self,
-        mut request: Request<Incoming>,
+        mut parts: Parts,
+        body: &mut Incoming,
         local: SocketAddr,
         trusted: bool,
     ) -> Response<Body> {
-        if !trusted && is_cross_origin(request.method(), request.headers()) {
+        if !trusted && is_cross_origin(&parts.method, &parts.headers) {
             return text(StatusCode::FORBIDDEN, "cross-origin request refused");
         }
         // A page whose name was re-pointed at 127.0.0.1 (DNS rebinding) looks
         // same-origin, but it still sends its own name as Host.
-        if local.ip().to_canonical().is_loopback() && !names_loopback(request.headers()) {
+        if local.ip().to_canonical().is_loopback() && !names_loopback(&parts.headers) {
             return text(StatusCode::FORBIDDEN, "Host is not a loopback name");
         }
-        if request.method() == Method::OPTIONS
-            && request
-                .headers()
-                .contains_key(ACCESS_CONTROL_REQUEST_METHOD)
+        if parts.method == Method::OPTIONS
+            && parts.headers.contains_key(ACCESS_CONTROL_REQUEST_METHOD)
         {
             // A browser never sends credentials on a preflight, and a
             // preflight runs no tool, so it is answered before the token.
             return preflight();
         }
-        if !self.authorized(request.headers()) {
+        if !self.authorized(&parts.headers) {
             let mut response = text(StatusCode::UNAUTHORIZED, "unauthorized");
             response.headers_mut().insert(
                 WWW_AUTHENTICATE,
@@ -183,18 +201,17 @@ impl Endpoint {
         // rmcp refuses a client that does not list both types it could answer
         // with. This endpoint always answers JSON, so what the client lists
         // makes no difference.
-        request.headers_mut().insert(
+        parts.headers.insert(
             ACCEPT,
             HeaderValue::from_static("application/json, text/event-stream"),
         );
-        let declared = request
-            .headers()
+        let declared = parts
+            .headers
             .get(CONTENT_LENGTH)
             .and_then(|length| length.to_str().ok()?.parse::<u64>().ok());
         if declared.is_some_and(|length| length > MAX_BODY as u64) {
             return too_large();
         }
-        let (parts, body) = request.into_parts();
         let body = match timeout(BODY_TIMEOUT, Limited::new(body, MAX_BODY).collect()).await {
             Ok(Ok(body)) => body.to_bytes(),
             Ok(Err(error)) if error.is::<LengthLimitError>() => return too_large(),

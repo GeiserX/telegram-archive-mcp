@@ -233,6 +233,21 @@ async fn never_sends_the_password_to_another_host() {
 }
 
 #[tokio::test]
+async fn follows_only_http_redirects() {
+    let viewer = viewer().await;
+    let ftp = viewer.uri().replace("http", "ftp");
+    Mock::given(path("/api/stats"))
+        .respond_with(ResponseTemplate::new(302).insert_header("location", ftp))
+        .mount(&viewer)
+        .await;
+    let error = Client::new(&viewer.uri(), password())
+        .get("/api/stats", &[])
+        .await;
+    let text = error.err().unwrap().to_string();
+    assert!(text.contains("refusing to follow"), "{text}");
+}
+
+#[tokio::test]
 async fn a_redirect_loop_ends() {
     let viewer = viewer().await;
     Mock::given(path("/api/stats"))
