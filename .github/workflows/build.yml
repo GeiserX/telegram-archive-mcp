@@ -1,0 +1,150 @@
+name: Build
+
+# Builds what a release ships: six archives and the Docker image for two
+# architectures. ci.yml runs it on every pull request and release.yml on a tag,
+# so what CI checked is what ships. Nothing here publishes.
+on:
+  workflow_call:
+    inputs:
+      sign:
+        description: Sign and notarize the macOS binaries; fails without the secrets
+        type: boolean
+        default: false
+    secrets:
+      MACOS_SIGN_P12: { required: false }
+      MACOS_SIGN_PASSWORD: { required: false }
+      MACOS_NOTARY_ISSUER_ID: { required: false }
+      MACOS_NOTARY_KEY_ID: { required: false }
+      MACOS_NOTARY_KEY: { required: false }
+
+permissions:
+  contents: read
+
+env:
+  # The executable and the archives keep the names existing installers use.
+  BIN: telegram-archive-mcp
+
+jobs:
+  linux:
+    strategy:
+      matrix:
+        include:
+          - { arch: amd64, runner: ubuntu-latest }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    env:
+      IMAGE: archive-tg-mcp:${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build the image
+        run: |
+          docker buildx build --load -t "$IMAGE" \
+            --build-arg BUILD_COMMIT="$(git rev-parse --short HEAD)" \
+            --build-arg BUILD_DATE="$(git log -1 --format=%cI)" .
+      # Every architecture is run: v0.4.0 shipped an amd64 image whose binary
+      # could not start (#63) while CI only ran the arm64 one.
+      - name: The image runs as non-root and answers on stdio
+        run: |
+          test "$(docker image inspect "$IMAGE" --format '{{.Config.User}}')" = "65532:65532"
+          echo '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"ci","version":"0"}}}' \
+            | docker run -i --rm "$IMAGE" | grep '"protocolVersion":"2025-11-25"'
+      - name: Pack the binary and the image
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          id=$(docker create "$IMAGE")
+          docker cp "$id:/usr/local/bin/$BIN" .
+          docker rm "$id"
+          # Static: it must start on any Linux, with glibc or without.
+          file "$BIN" | grep -E 'static(ally|-pie) linked'
+          .github/scripts/pack.sh linux "$ARCH" "$BIN"
+          docker save "$IMAGE" | gzip > "image_$ARCH.tar.gz"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: archives-linux-${{ matrix.arch }}
+          path: dist/*
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: image-${{ matrix.arch }}
+          path: image_*.tar.gz
+          if-no-files-found: error
+
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # A release never builds from a cache another run could have written.
+      - if: ${{ !inputs.sign }}
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Build both architectures
+        run: |
+          BUILD_COMMIT=$(git rev-parse --short HEAD) BUILD_DATE=$(git log -1 --format=%cI)
+          export BUILD_COMMIT BUILD_DATE
+          for target in x86_64-apple-darwin aarch64-apple-darwin; do
+            rustup target add "$target"
+            cargo build --release --locked --target "$target"
+            "target/$target/release/$BIN" --version
+          done
+      - name: Sign and notarize
+        if: inputs.sign
+        env:
+          MACOS_SIGN_P12: ${{ secrets.MACOS_SIGN_P12 }}
+          MACOS_SIGN_PASSWORD: ${{ secrets.MACOS_SIGN_PASSWORD }}
+          MACOS_NOTARY_ISSUER_ID: ${{ secrets.MACOS_NOTARY_ISSUER_ID }}
+          MACOS_NOTARY_KEY_ID: ${{ secrets.MACOS_NOTARY_KEY_ID }}
+          MACOS_NOTARY_KEY: ${{ secrets.MACOS_NOTARY_KEY }}
+        run: .github/scripts/sign-macos.sh target/{x86_64,aarch64}-apple-darwin/release/"$BIN"
+      - name: Pack the binaries
+        run: |
+          .github/scripts/pack.sh darwin amd64 "target/x86_64-apple-darwin/release/$BIN"
+          .github/scripts/pack.sh darwin arm64 "target/aarch64-apple-darwin/release/$BIN"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: archives-darwin
+          path: dist/*
+          if-no-files-found: error
+
+  windows:
+    strategy:
+      matrix:
+        include:
+          - { arch: amd64, runner: windows-latest }
+          - { arch: arm64, runner: windows-11-arm }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - if: ${{ !inputs.sign }}
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Build
+        run: |
+          BUILD_COMMIT=$(git rev-parse --short HEAD) BUILD_DATE=$(git log -1 --format=%cI)
+          export BUILD_COMMIT BUILD_DATE
+          cargo build --release --locked
+          "target/release/$BIN.exe" --version
+      - name: Pack the binary
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: .github/scripts/pack.sh windows "$ARCH" "target/release/$BIN.exe"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: archives-windows-${{ matrix.arch }}
+          path: dist/*
+          if-no-files-found: error

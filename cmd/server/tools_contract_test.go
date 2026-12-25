@@ -14,7 +14,7 @@ import (
 )
 
 // fakeViewer answers every route the tools call with the shapes the
-// Telegram Archive viewer returns.
+// Archive-TG viewer returns.
 func fakeViewer(t *testing.T) *httptest.Server {
 	t.Helper()
 	msg := func(id int) map[string]any {

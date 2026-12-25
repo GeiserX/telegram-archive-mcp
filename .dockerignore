@@ -1,0 +1,5 @@
+# The build needs these and nothing else.
+*
+!Cargo.toml
+!Cargo.lock
+!src

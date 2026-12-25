@@ -1,0 +1,3 @@
+# The Windows binary carries the C runtime, so it starts on a clean machine.
+[target.'cfg(target_env = "msvc")']
+rustflags = ["-C", "target-feature=+crt-static"]

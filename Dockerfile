@@ -1,14 +1,27 @@
-# The published image is built by goreleaser (.goreleaser.yaml, "dockers"),
-# which puts the binary it has just built and checksummed for the release into
-# the build context. So the image runs exactly the released build, with its
-# version stamped in, instead of a second compile. To build an image locally:
-#   goreleaser release --snapshot --clean
-FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
+# syntax=docker/dockerfile:1
+# Builds the static Linux binary and an image that holds nothing else. The
+# release takes its Linux archives out of this image, so both ship one binary.
+#   docker build -t archive-tg-mcp .
+FROM rust:1.100.1-alpine3.25@sha256:1906bb6dd3d6de828a5b0707f06fb35c1f1de4e79c3bceb0193df54e7caa6d32 AS build
 # The base image can lag the CA bundle; take the current one, which drops
 # the compromised eMudhra (emSign) intermediates.
-RUN apk upgrade --no-cache ca-certificates-bundle
-LABEL io.modelcontextprotocol.server.name="io.github.GeiserX/telegram-archive-mcp"
-COPY telegram-archive-mcp /usr/local/bin/telegram-archive-mcp
+RUN apk upgrade --no-cache ca-certificates-bundle && apk add --no-cache musl-dev
+WORKDIR /src
+COPY Cargo.toml Cargo.lock ./
+COPY src src
+ARG BUILD_COMMIT=none
+ARG BUILD_DATE=unknown
+ARG TARGETARCH
+# The image already has the toolchain rust-toolchain.toml names, so that file
+# stays out: rustup would fetch the lint components for it.
+RUN --mount=type=cache,target=/usr/local/cargo/registry \
+    --mount=type=cache,id=archive-tg-mcp-target-$TARGETARCH,target=/src/target \
+    cargo build --release --locked && cp target/release/telegram-archive-mcp /
+
+FROM scratch
+LABEL io.modelcontextprotocol.server.name="io.github.GeiserX/archive-tg-mcp"
+COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
+COPY --from=build /telegram-archive-mcp /usr/local/bin/telegram-archive-mcp
 # Any non-root uid works; 65532 is the conventional "nonroot".
 USER 65532:65532
 EXPOSE 8080
