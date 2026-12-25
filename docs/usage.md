@@ -1,6 +1,6 @@
 # Usage
 
-Every resource and tool below reads your Archive-TG viewer through its HTTP API, signed in once: the server keeps the session cookie and logs in again only when the viewer answers 401, so many calls cost one login against the viewer's limit of 15 logins per client IP in 5 minutes. Only `refresh_stats` asks the viewer to do something: it recalculates the archive's statistics. None of them changes a message, and none of them talks to Telegram.
+Every resource and tool below reads your Archive-TG viewer through its HTTP API. The server signs in once and keeps the session. It signs in again only when the viewer answers 401, so many calls cost one login against the viewer's limit of 15 logins per client IP in 5 minutes. `telegram-archive://health` does not sign in, so it can succeed with a wrong password. Only `refresh_stats` asks the viewer to do something: it recalculates the archive's statistics. None of them changes a message, and none of them talks to Telegram.
 
 ## Resources
 
