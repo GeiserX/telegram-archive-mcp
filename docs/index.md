@@ -12,8 +12,8 @@ hide:
 <p align="center">
   <a href="https://www.npmjs.com/package/archive-tg-mcp"><img alt="npm" src="https://img.shields.io/npm/v/archive-tg-mcp?style=flat-square&logo=npm"></a>
   <a href="https://hub.docker.com/r/drumsergio/telegram-archive-mcp"><img alt="Docker Pulls" src="https://img.shields.io/docker/pulls/drumsergio/telegram-archive-mcp?style=flat-square&logo=docker"></a>
-  <a href="https://github.com/GeiserX/archive-tg-mcp/stargazers"><img alt="GitHub Stars" src="https://img.shields.io/github/stars/GeiserX/archive-tg-mcp?style=flat-square&logo=github"></a>
-  <a href="https://github.com/GeiserX/archive-tg-mcp/blob/main/LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/github/license/GeiserX/archive-tg-mcp?style=flat-square"></a>
+  <a href="https://github.com/GeiserX/Archive-TG-MCP/stargazers"><img alt="GitHub Stars" src="https://img.shields.io/github/stars/GeiserX/Archive-TG-MCP?style=flat-square&logo=github"></a>
+  <a href="https://github.com/GeiserX/Archive-TG-MCP/blob/main/LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/github/license/GeiserX/Archive-TG-MCP?style=flat-square"></a>
 </p>
 
 ---
@@ -97,7 +97,7 @@ flowchart LR
 - A tool answers `login failed` with a status code: `TELEGRAM_ARCHIVE_USER` or `TELEGRAM_ARCHIVE_PASS` does not match a viewer login. See [Configuration](configuration.md).
 - Every call fails with a connection error: `TELEGRAM_ARCHIVE_URL` does not reach the viewer. Inside Docker Compose it is the viewer's service name, as in [Getting started](getting-started.md#docker-compose-http).
 - The server exits with `MCP_AUTH_TOKEN is required when LISTEN_ADDR is not loopback`: set a token, or listen on `127.0.0.1`.
-- Something else: open an [issue](https://github.com/GeiserX/archive-tg-mcp/issues) with the server's log lines. A security problem goes through the [security policy](https://github.com/GeiserX/archive-tg-mcp/blob/main/SECURITY.md), never a public issue.
+- Something else: open an [issue](https://github.com/GeiserX/Archive-TG-MCP/issues) with the server's log lines. A security problem goes through the [security policy](https://github.com/GeiserX/Archive-TG-MCP/blob/main/SECURITY.md), never a public issue.
 - Building, testing with MCP Inspector and sending a fix: [Development](development.md). Archive-TG itself, other MCP servers and where this one is listed: [Related projects](related.md).
 
 ## Useful tools & discounts
@@ -106,4 +106,4 @@ Need a server to run Archive-TG and this MCP server, or encrypted off-site stora
 
 ## License
 
-archive-tg-mcp is released under the [GPL-3.0-or-later](https://github.com/GeiserX/archive-tg-mcp/blob/main/LICENSE) license. It is built on the official [Rust MCP SDK](https://github.com/modelcontextprotocol/rust-sdk).
+archive-tg-mcp is released under the [GPL-3.0-or-later](https://github.com/GeiserX/Archive-TG-MCP/blob/main/LICENSE) license. It is built on the official [Rust MCP SDK](https://github.com/modelcontextprotocol/rust-sdk).

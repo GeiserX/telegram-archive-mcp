@@ -2,7 +2,7 @@
 
 ## Docker (stdio)
 
-The image runs the server over stdio by default, so any MCP client can start it like a local binary. Use a release tag from the [releases page](https://github.com/GeiserX/archive-tg-mcp/releases), never `latest`:
+The image runs the server over stdio by default, so any MCP client can start it like a local binary. Use a release tag from the [releases page](https://github.com/GeiserX/Archive-TG-MCP/releases), never `latest`:
 
 ```sh
 docker run -i --rm \
@@ -81,7 +81,7 @@ This downloads the pre-built binary from GitHub Releases for your platform, chec
 
 ## Release binary
 
-You need neither Node nor Docker for this. Download the archive for your system and `checksums.txt` from the [releases page](https://github.com/GeiserX/archive-tg-mcp/releases), into one folder. Then check the archive and unpack it. For version X.Y.Z on an Apple silicon Mac:
+You need neither Node nor Docker for this. Download the archive for your system and `checksums.txt` from the [releases page](https://github.com/GeiserX/Archive-TG-MCP/releases), into one folder. Then check the archive and unpack it. For version X.Y.Z on an Apple silicon Mac:
 
 ```sh
 shasum -a 256 -c --ignore-missing checksums.txt
@@ -93,7 +93,7 @@ The first command must print `OK` next to the archive's name. The Windows archiv
 The checksum shows that the download is complete. To check also that this repository's release workflow built the archive, use the [GitHub CLI](https://cli.github.com):
 
 ```sh
-gh attestation verify telegram-archive-mcp_X.Y.Z_darwin_arm64.tar.gz --repo GeiserX/archive-tg-mcp
+gh attestation verify telegram-archive-mcp_X.Y.Z_darwin_arm64.tar.gz --repo GeiserX/Archive-TG-MCP
 ```
 
 The binary starts an HTTP server by default, so a client that starts it needs `TRANSPORT=stdio`:
@@ -117,8 +117,8 @@ The binary starts an HTTP server by default, so a client that starts it needs `T
 ## Local build
 
 ```sh
-git clone https://github.com/GeiserX/archive-tg-mcp
-cd archive-tg-mcp
+git clone https://github.com/GeiserX/Archive-TG-MCP
+cd Archive-TG-MCP
 
 # (optional) create .env from the sample
 cp .env.example .env && $EDITOR .env

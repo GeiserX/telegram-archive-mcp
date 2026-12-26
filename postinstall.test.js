@@ -12,7 +12,7 @@ const SUMS = [
 
 test("checkURL accepts https GitHub release hosts", () => {
   for (const u of [
-    "https://github.com/GeiserX/archive-tg-mcp/releases/download/v1/x.tar.gz",
+    "https://github.com/GeiserX/Archive-TG-MCP/releases/download/v1/x.tar.gz",
     "https://release-assets.githubusercontent.com/github-production-release-asset/1/2",
     "https://objects.githubusercontent.com/github-production-release-asset-2e65be/1",
   ]) {

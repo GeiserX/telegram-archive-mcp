@@ -3,10 +3,10 @@
 
 [project]
 site_name = "archive-tg-mcp"
-site_url = "https://geiserx.github.io/archive-tg-mcp/"
+site_url = "https://geiserx.github.io/Archive-TG-MCP/"
 site_description = "Let Claude, Cursor or any MCP client search and read the Telegram history you keep with Archive-TG. 5 resources and 17 tools, one Rust binary."
-repo_url = "https://github.com/GeiserX/archive-tg-mcp"
-repo_name = "GeiserX/archive-tg-mcp"
+repo_url = "https://github.com/GeiserX/Archive-TG-MCP"
+repo_name = "GeiserX/Archive-TG-MCP"
 edit_uri = "edit/main/docs/"
 strict = true
 extra_css = ["stylesheets/theme.css"]
@@ -73,7 +73,7 @@ toggle.name = "Switch to dark mode"
 
 [[project.extra.social]]
 icon = "fontawesome/brands/github"
-link = "https://github.com/GeiserX/archive-tg-mcp"
+link = "https://github.com/GeiserX/Archive-TG-MCP"
 
 [[project.extra.social]]
 icon = "fontawesome/brands/docker"

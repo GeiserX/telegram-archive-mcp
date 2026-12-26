@@ -28,7 +28,7 @@ The viewer keeps at most 10 sessions per login. Each start of this server opens 
 
 ## Client configuration
 
-With the npm package, the client starts the server itself and talks to it over stdio. For Claude Desktop or Cursor (the [README](https://github.com/GeiserX/archive-tg-mcp#install) has Claude Code, VS Code, Codex and Docker too):
+With the npm package, the client starts the server itself and talks to it over stdio. For Claude Desktop or Cursor (the [README](https://github.com/GeiserX/Archive-TG-MCP#install) has Claude Code, VS Code, Codex and Docker too):
 
 ```json
 {

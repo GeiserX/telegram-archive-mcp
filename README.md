@@ -1,15 +1,15 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/GeiserX/archive-tg-mcp/main/docs/images/banner.svg" alt="archive-tg-mcp" width="900"/>
+  <img src="https://raw.githubusercontent.com/GeiserX/Archive-TG-MCP/main/docs/images/banner.svg" alt="archive-tg-mcp" width="900"/>
 </p>
 
 <h1 align="center">archive-tg-mcp</h1>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/archive-tg-mcp"><img src="https://img.shields.io/npm/v/archive-tg-mcp?style=flat-square&logo=npm" alt="npm"/></a>
-  <a href="https://github.com/GeiserX/archive-tg-mcp/actions/workflows/ci.yml"><img src="https://github.com/GeiserX/archive-tg-mcp/actions/workflows/ci.yml/badge.svg" alt="CI"/></a>
-  <a href="https://github.com/GeiserX/archive-tg-mcp/blob/main/LICENSE"><img src="https://img.shields.io/github/license/GeiserX/archive-tg-mcp?style=flat-square" alt="License"/></a>
+  <a href="https://github.com/GeiserX/Archive-TG-MCP/actions/workflows/ci.yml"><img src="https://github.com/GeiserX/Archive-TG-MCP/actions/workflows/ci.yml/badge.svg" alt="CI"/></a>
+  <a href="https://github.com/GeiserX/Archive-TG-MCP/blob/main/LICENSE"><img src="https://img.shields.io/github/license/GeiserX/Archive-TG-MCP?style=flat-square" alt="License"/></a>
   <a href="https://hub.docker.com/r/drumsergio/telegram-archive-mcp"><img src="https://img.shields.io/docker/pulls/drumsergio/telegram-archive-mcp?style=flat-square&logo=docker" alt="Docker Pulls"/></a>
-  <a href="https://codecov.io/gh/GeiserX/archive-tg-mcp"><img src="https://codecov.io/gh/GeiserX/archive-tg-mcp/graph/badge.svg" alt="codecov"/></a>
+  <a href="https://codecov.io/gh/GeiserX/Archive-TG-MCP"><img src="https://codecov.io/gh/GeiserX/Archive-TG-MCP/graph/badge.svg" alt="codecov"/></a>
 </p>
 
 <p align="center"><strong>An MCP server for any <a href="https://github.com/GeiserX/Archive-TG">Archive-TG</a> instance. LLMs use it to search messages, browse chats and read archived Telegram history.</strong></p>
@@ -90,15 +90,15 @@ args = ["-y", "archive-tg-mcp"]
 env = { TELEGRAM_ARCHIVE_URL = "http://localhost:8000", TELEGRAM_ARCHIVE_USER = "admin", TELEGRAM_ARCHIVE_PASS = "your-viewer-password" }
 ```
 
-**Docker**, for any client above: use `docker` as the command with these arguments, and a release tag from the [releases page](https://github.com/GeiserX/archive-tg-mcp/releases), never `latest`:
+**Docker**, for any client above: use `docker` as the command with these arguments, and a release tag from the [releases page](https://github.com/GeiserX/Archive-TG-MCP/releases), never `latest`:
 
 ```sh
 docker run -i --rm -e TELEGRAM_ARCHIVE_URL -e TELEGRAM_ARCHIVE_USER -e TELEGRAM_ARCHIVE_PASS drumsergio/telegram-archive-mcp:vX.Y.Z
 ```
 
-Inside the container `localhost` is the container itself. For a viewer on the same machine, set `TELEGRAM_ARCHIVE_URL` to `http://host.docker.internal:8000` on Docker Desktop. On a Linux host, add `--network host` and use `http://127.0.0.1:8000`, or join the viewer's network with `--network <project>_telegram-network` and use `http://telegram-viewer:8000` ([details](https://geiserx.github.io/archive-tg-mcp/getting-started/#reach-the-viewer-from-the-container)).
+Inside the container `localhost` is the container itself. For a viewer on the same machine, set `TELEGRAM_ARCHIVE_URL` to `http://host.docker.internal:8000` on Docker Desktop. On a Linux host, add `--network host` and use `http://127.0.0.1:8000`, or join the viewer's network with `--network <project>_telegram-network` and use `http://telegram-viewer:8000` ([details](https://geiserx.github.io/Archive-TG-MCP/getting-started/#reach-the-viewer-from-the-container)).
 
-The npm package downloads the release binary on first start and checks it against the checksums published with the package, so it also works with npm 12, which skips install scripts. A long-running HTTP server (Docker Compose), the release binaries and local builds are in [Getting started](https://geiserx.github.io/archive-tg-mcp/getting-started/).
+The npm package downloads the release binary on first start and checks it against the checksums published with the package, so it also works with npm 12, which skips install scripts. A long-running HTTP server (Docker Compose), the release binaries and local builds are in [Getting started](https://geiserx.github.io/Archive-TG-MCP/getting-started/).
 
 ## Tools
 
@@ -122,21 +122,21 @@ The npm package downloads the release binary on first start and checks it agains
 | `get_media` | The photo attached to a message, as an image, or the file's details. |
 | `refresh_stats` | Makes the viewer recalculate archive-wide statistics. Hidden with `READ_ONLY=1`. |
 
-Every tool returns structured content with an output schema, alongside the same JSON as text. Arguments and defaults are on [Usage](https://geiserx.github.io/archive-tg-mcp/usage/).
+Every tool returns structured content with an output schema, alongside the same JSON as text. Arguments and defaults are on [Usage](https://geiserx.github.io/Archive-TG-MCP/usage/).
 
 ## Documentation
 
-The full documentation is at [geiserx.github.io/archive-tg-mcp](https://geiserx.github.io/archive-tg-mcp/).
+The full documentation is at [geiserx.github.io/Archive-TG-MCP](https://geiserx.github.io/Archive-TG-MCP/).
 
-- [Getting started](https://geiserx.github.io/archive-tg-mcp/getting-started/): Docker, Docker Compose, npm, release binary, local build
-- [Configuration](https://geiserx.github.io/archive-tg-mcp/configuration/): environment variables and client configuration
-- [Usage](https://geiserx.github.io/archive-tg-mcp/usage/): the 5 resources and 17 tools, paging, reading one day at a time
-- [Development](https://geiserx.github.io/archive-tg-mcp/development/): testing, contributing, credits
-- [Related projects](https://geiserx.github.io/archive-tg-mcp/related/): Archive-TG, other MCP servers, where this one is listed
+- [Getting started](https://geiserx.github.io/Archive-TG-MCP/getting-started/): Docker, Docker Compose, npm, release binary, local build
+- [Configuration](https://geiserx.github.io/Archive-TG-MCP/configuration/): environment variables and client configuration
+- [Usage](https://geiserx.github.io/Archive-TG-MCP/usage/): the 5 resources and 17 tools, paging, reading one day at a time
+- [Development](https://geiserx.github.io/Archive-TG-MCP/development/): testing, contributing, credits
+- [Related projects](https://geiserx.github.io/Archive-TG-MCP/related/): Archive-TG, other MCP servers, where this one is listed
 
 ## Useful tools & discounts
 
-A server to run Archive-TG and this MCP server, and encrypted off-site storage for the archive, with their discounts, are on the docs page **[Tools & Discounts](https://geiserx.github.io/archive-tg-mcp/tools/)**.
+A server to run Archive-TG and this MCP server, and encrypted off-site storage for the archive, with their discounts, are on the docs page **[Tools & Discounts](https://geiserx.github.io/Archive-TG-MCP/tools/)**.
 
 - **[CashPilot](https://github.com/GeiserX/CashPilot)** — another project by the same author: a self-hosted dashboard that puts idle homelab hardware to work.
 - More tools and discounts across GeiserX projects: **[geiserx.github.io/referrals](https://geiserx.github.io/referrals/)**.
@@ -145,4 +145,4 @@ A server to run Archive-TG and this MCP server, and encrypted off-site storage f
 
 ## License
 
-[GPL-3.0-or-later](https://github.com/GeiserX/archive-tg-mcp/blob/main/LICENSE)
+[GPL-3.0-or-later](https://github.com/GeiserX/Archive-TG-MCP/blob/main/LICENSE)

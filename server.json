@@ -4,14 +4,14 @@
   "title": "Archive-TG MCP",
   "description": "Search and read Telegram chats saved by Archive-TG",
   "repository": {
-    "url": "https://github.com/GeiserX/archive-tg-mcp",
+    "url": "https://github.com/GeiserX/Archive-TG-MCP",
     "source": "github",
     "id": "1198347244"
   },
-  "websiteUrl": "https://geiserx.github.io/archive-tg-mcp/",
+  "websiteUrl": "https://geiserx.github.io/Archive-TG-MCP/",
   "icons": [
     {
-      "src": "https://raw.githubusercontent.com/GeiserX/archive-tg-mcp/main/docs/images/icon.svg",
+      "src": "https://raw.githubusercontent.com/GeiserX/Archive-TG-MCP/main/docs/images/icon.svg",
       "mimeType": "image/svg+xml",
       "sizes": [
         "any"

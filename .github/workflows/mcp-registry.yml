@@ -1,7 +1,7 @@
 name: MCP Registry
 
 # Publishes server.json to the official MCP Registry (registry.modelcontextprotocol.io).
-# GitHub's OIDC token proves the workflow runs in GeiserX/archive-tg-mcp, which is what
+# GitHub's OIDC token proves the workflow runs in GeiserX/Archive-TG-MCP, which is what
 # grants the io.github.GeiserX/* namespace, so there is no token to store or rotate.
 #
 # The release workflow calls this after the npm package is out, because the registry
@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   publish:
-    if: github.repository == 'GeiserX/archive-tg-mcp' && vars.MCP_REGISTRY_READY == 'true'
+    if: github.repository == 'GeiserX/Archive-TG-MCP' && vars.MCP_REGISTRY_READY == 'true'
     runs-on: ubuntu-latest
     # The npm wait below gives up after 15 minutes; this bounds everything else.
     timeout-minutes: 25

@@ -16,6 +16,6 @@ Tools and discounts that pair well with archive-tg-mcp, from a server that runs 
 
 ## Support
 
-If archive-tg-mcp saved you time, you can star the repo on [GitHub](https://github.com/GeiserX/archive-tg-mcp) or back development directly via [GitHub Sponsors](https://github.com/sponsors/geiserx) or [Buy Me a Coffee](https://www.buymeacoffee.com/geiser).
+If archive-tg-mcp saved you time, you can star the repo on [GitHub](https://github.com/GeiserX/Archive-TG-MCP) or back development directly via [GitHub Sponsors](https://github.com/sponsors/geiserx) or [Buy Me a Coffee](https://www.buymeacoffee.com/geiser).
 
 <sub>Some links on this page may be affiliate links — if you use them, the author may earn a small commission at no extra cost to you, which helps keep this project maintained.</sub>
