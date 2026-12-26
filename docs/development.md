@@ -31,7 +31,7 @@ For a manual check, [MCP Inspector](https://modelcontextprotocol.io/docs/tools/i
 
 ## Contributing
 
-Feel free to dive in! [Open an issue](https://github.com/GeiserX/archive-tg-mcp/issues/new) or submit PRs.
+Feel free to dive in! [Open an issue](https://github.com/GeiserX/Archive-TG-MCP/issues/new) or submit PRs.
 
 Archive-TG MCP follows the [Contributor Covenant](http://contributor-covenant.org/version/2/1/) Code of Conduct.
 

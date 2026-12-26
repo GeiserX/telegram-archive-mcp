@@ -90,14 +90,14 @@ jobs:
       # Push to main only: workflow_dispatch can be run on any branch, and the
       # push filter above does not apply to it. Same line as docs-pages-helm.yml.
       - name: Upload the site
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'GeiserX/archive-tg-mcp'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'GeiserX/Archive-TG-MCP'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: site
 
   deploy:
     # Runs on push to main only, after the build job has passed.
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'GeiserX/archive-tg-mcp'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'GeiserX/Archive-TG-MCP'
     needs: build
     runs-on: ubuntu-latest
     permissions:

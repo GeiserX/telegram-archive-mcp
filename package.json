@@ -6,9 +6,9 @@
   "license": "GPL-3.0-or-later",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/GeiserX/archive-tg-mcp.git"
+    "url": "git+https://github.com/GeiserX/Archive-TG-MCP.git"
   },
-  "homepage": "https://geiserx.github.io/archive-tg-mcp/",
+  "homepage": "https://geiserx.github.io/Archive-TG-MCP/",
   "author": "GeiserX",
   "keywords": [
     "archive-tg",

@@ -4,7 +4,7 @@
 
 <p>
   <img src="https://img.shields.io/badge/Rust-1.100-2DD4BF?style=flat-square&logo=rust&logoColor=white" alt="Rust"/>
-  <a href="https://github.com/GeiserX/archive-tg-mcp/stargazers"><img src="https://img.shields.io/github/stars/GeiserX/archive-tg-mcp?style=flat-square&logo=github" alt="GitHub Stars"/></a>
+  <a href="https://github.com/GeiserX/Archive-TG-MCP/stargazers"><img src="https://img.shields.io/github/stars/GeiserX/Archive-TG-MCP?style=flat-square&logo=github" alt="GitHub Stars"/></a>
   <a href="https://registry.modelcontextprotocol.io"><img src="https://img.shields.io/badge/MCP-Official%20Registry-E6522C?style=flat-square" alt="Official MCP Registry"/></a>
   <a href="https://glama.ai/mcp/servers/GeiserX/telegram-archive-mcp"><img src="https://glama.ai/mcp/servers/GeiserX/telegram-archive-mcp/badges/score.svg" alt="Glama MCP Server" /></a>
   <a href="https://mcpservers.org/servers/geiserx/telegram-archive-mcp"><img src="https://img.shields.io/badge/MCPServers.org-listed-green?style=flat-square" alt="MCPServers.org"/></a>

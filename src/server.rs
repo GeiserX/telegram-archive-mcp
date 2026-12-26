@@ -23,7 +23,7 @@ use crate::{client::Client, resources, tools};
 const LIST_TTL_MS: u64 = 5 * 60 * 1000;
 
 const ICON: &str =
-    "https://raw.githubusercontent.com/GeiserX/archive-tg-mcp/main/docs/images/icon.svg";
+    "https://raw.githubusercontent.com/GeiserX/Archive-TG-MCP/main/docs/images/icon.svg";
 
 /// Tells the model how the tools fit together.
 const INSTRUCTIONS: &str = "\
@@ -70,7 +70,7 @@ impl ServerHandler for Server {
                 .with_description(
                     "Search and read the Telegram history kept by an Archive-TG backup.",
                 )
-                .with_website_url("https://geiserx.github.io/archive-tg-mcp/")
+                .with_website_url("https://geiserx.github.io/Archive-TG-MCP/")
                 .with_icons(vec![
                     Icon::new(ICON)
                         .with_mime_type("image/svg+xml")

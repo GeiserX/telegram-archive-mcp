@@ -5,8 +5,8 @@ edition = "2024"
 rust-version = "1.100"
 description = "MCP server that lets any AI agent search and read the Telegram history kept by Archive-TG"
 license = "GPL-3.0-or-later"
-repository = "https://github.com/GeiserX/archive-tg-mcp"
-homepage = "https://geiserx.github.io/archive-tg-mcp/"
+repository = "https://github.com/GeiserX/Archive-TG-MCP"
+homepage = "https://geiserx.github.io/Archive-TG-MCP/"
 publish = false
 
 [lib]

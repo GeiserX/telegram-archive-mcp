@@ -18,7 +18,7 @@ const os = require("os");
 const path = require("path");
 
 const VERSION = require("./package.json").version;
-const REPO = "GeiserX/archive-tg-mcp";
+const REPO = "GeiserX/Archive-TG-MCP";
 const BIN_NAME = process.platform === "win32" ? "telegram-archive-mcp.exe" : "telegram-archive-mcp";
 const BIN_DIR = path.join(__dirname, "bin");
 const BIN_PATH = path.join(BIN_DIR, BIN_NAME);

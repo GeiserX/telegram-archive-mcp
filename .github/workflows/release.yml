@@ -44,7 +44,7 @@ jobs:
           fi
 
   build:
-    if: github.repository == 'GeiserX/archive-tg-mcp'
+    if: github.repository == 'GeiserX/Archive-TG-MCP'
     needs: check-version
     uses: ./.github/workflows/build.yml
     with:
